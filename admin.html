@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+  <style>
+    body { font-family: monospace; max-width: 800px; margin: 20px auto; padding: 10px; }
+    .msg { border-bottom: 1px solid #ddd; padding: 8px; }
+    .meta { color: #666; font-size: 0.85em; }
+    img, video { max-width: 150px; max-height: 100px; }
+  </style>
+</head>
+<body>
+  <h1>Admin Panel — Saare Messages</h1>
+  <div id="list"></div>
+
+  <script>
+    async function load() {
+      const res = await fetch('/api/messages');
+      const messages = await res.json();
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      messages.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'msg';
+        let html = `<div class="meta">${new Date(m.createdAt).toLocaleString()} | From: ${m.from} → To: ${m.to}</div>`;
+        if (m.text) html += `<div>${m.text}</div>`;
+        if (m.fileUrl && m.fileType === 'image') html += `<img src="${m.fileUrl}">`;
+        if (m.fileUrl && m.fileType === 'video') html += `<video controls src="${m.fileUrl}"></video>`;
+        div.innerHTML = html;
+        list.appendChild(div);
+      });
+    }
+    load();
+  </script>
+</body>
+</html>
