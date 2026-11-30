@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Private Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 10px; }
+    #messages { list-style: none; padding: 0; height: 350px; overflow-y: auto; border: 1px solid #ccc; margin-bottom: 10px; }
+    #messages li { padding: 8px; border-bottom: 1px solid #eee; }
+    .time { font-size: 0.75em; color: #888; margin-left: 8px; }
+    input, button { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    img, video { max-width: 200px; max-height: 150px; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div id="login">
+    <h3>Login</h3>
+    <input id="username" placeholder="Tumhara Naam" />
+    <button onclick="login()">Start Chat</button>
+  </div>
+
+  <div id="chat" style="display:none;">
+    <h3>Chat</h3>
+    <ul id="messages"></ul>
+    <input id="toUser" placeholder="Kisko bhejna hai (username)" />
+    <input id="msgInput" placeholder="Message..." />
+    <input type="file" id="fileInput" accept="image/*,video/*" />
+    <button onclick="sendMessage()">Bhej</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    let socket, myUsername;
+
+    function login() {
+      myUsername = document.getElementById('username').value.trim();
+      if (!myUsername) return alert("Naam daalo");
+      socket = io({ auth: { username: myUsername } });
+      socket.on('connect', () => {
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('chat').style.display = 'block';
+      });
+      socket.on('private message', displayMessage);
+    }
+
+    function displayMessage({ from, text, fileUrl, fileType, createdAt }) {
+      const li = document.createElement('li');
+      let html = `<strong>${from}</strong>: ${text || ''} <span class="time">${new Date(createdAt).toLocaleString()}</span>`;
+      if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
+      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
+      li.innerHTML = html;
+      document.getElementById('messages').appendChild(li);
+    }
+
+    async function sendMessage() {
+      const to = document.getElementById('toUser').value.trim();
+      const text = document.getElementById('msgInput').value.trim();
+      const fileInput = document.getElementById('fileInput');
+      if (!to) return alert("Dost ka naam daalo");
+
+      let fileUrl = '', fileType = '';
+      if (fileInput.files.length > 0) {
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        const res = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        fileUrl = data.url;
+        fileType = data.type;
+      }
+
+      if (text || fileUrl) {
+        socket.emit('private message', { to, text, fileUrl, fileType });
+        document.getElementById('msgInput').value = '';
+        fileInput.value = '';
+      }
+    }
+  </script>
+</body>
+</html>
