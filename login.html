@@ -8,40 +8,25 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
 
     body {
-      margin: 0; padding: 0;
-      font-family: 'Inter', sans-serif;
+      margin: 0; padding: 0; font-family: 'Inter', sans-serif;
       background: #0f172a;
       background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #e2e8f0;
+      height: 100vh; display: flex; justify-content: center; align-items: center; color: #e2e8f0;
     }
-
     .login-container {
-      background: rgba(30, 41, 59, 0.7);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 40px 30px;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      text-align: center;
+      background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px 30px;
+      border-radius: 16px; width: 100%; max-width: 380px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); text-align: center;
     }
-
     .logo { font-size: 24px; font-weight: 600; color: #38bdf8; margin-bottom: 5px; letter-spacing: 1px; }
     .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 25px; }
-
     input {
       width: 100%; padding: 12px 15px; margin-bottom: 15px;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid #334155; border-radius: 8px;
-      color: #fff; font-size: 14px; box-sizing: border-box; outline: none; transition: 0.3s;
+      background: rgba(15, 23, 42, 0.6); border: 1px solid #334155;
+      border-radius: 8px; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; transition: 0.3s;
     }
     input:focus { border-color: #38bdf8; }
-
     button {
       width: 100%; padding: 12px; background: #38bdf8; color: #0f172a;
       border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
@@ -49,12 +34,9 @@
     }
     button:hover { background: #0ea5e9; }
     button:active { transform: scale(0.98); }
-
     .toggle-text { margin-top: 20px; font-size: 13px; color: #94a3b8; cursor: pointer; transition: 0.3s; }
     .toggle-text:hover { color: #38bdf8; }
-
     #msg { color: #ef4444; font-size: 13px; margin-bottom: 10px; min-height: 18px; }
-
     .footer { position: absolute; bottom: 20px; font-size: 12px; color: #64748b; letter-spacing: 1px; }
   </style>
 </head>
@@ -62,15 +44,12 @@
   <div class="login-container">
     <div class="logo">PRIVATE CHAT</div>
     <div class="subtitle">End-to-End Secure Messaging</div>
-    
     <div id="msg"></div>
     <input type="text" id="username" placeholder="Enter Username" autocomplete="off">
     <input type="password" id="password" placeholder="Enter Password">
     <button onclick="submitForm()" id="btn">Login</button>
-    
     <div class="toggle-text" onclick="toggleMode()" id="toggle-text">Don't have an account? Register</div>
   </div>
-
   <div class="footer">POWERED BY TRIDEVCYBERWARRIOR</div>
 
   <script>
@@ -81,14 +60,11 @@
       document.getElementById('toggle-text').innerText = isLogin ? "Don't have an account? Register" : 'Already have an account? Login';
       document.getElementById('msg').innerText = '';
     }
-
     async function submitForm() {
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
       const msgBox = document.getElementById('msg');
-
       if (!username || !password) return msgBox.innerText = "Username and password required!";
-
       const url = isLogin ? '/api/login' : '/api/register';
       const res = await fetch(url, {
         method: 'POST',
@@ -96,7 +72,6 @@
         body: JSON.stringify({ username, password })
       });
       const data = await res.json();
-
       if (data.error) {
         msgBox.style.color = '#ef4444';
         msgBox.innerText = data.error;
