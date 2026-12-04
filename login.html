@@ -1,42 +1,151 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Login - Private Chat</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Chat | Login</title>
   <style>
-    body { font-family: sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; background: #f0f2f5; }
-    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    input { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-    button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
-    button:hover { background: #0056b3; }
-    .toggle { text-align: center; margin-top: 10px; color: #007bff; cursor: pointer; font-size: 14px; }
-    #msg { text-align: center; color: red; margin-bottom: 10px; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', sans-serif;
+      background: #0f172a; /* Dark navy background */
+      background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #e2e8f0;
+    }
+
+    .login-container {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 40px 30px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 600;
+      color: #38bdf8; /* Cyan blue */
+      margin-bottom: 5px;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      border-color: #38bdf8;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.1s;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .toggle-text {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .toggle-text:hover {
+      color: #38bdf8;
+    }
+
+    #msg {
+      color: #ef4444;
+      font-size: 13px;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 20px;
+      font-size: 12px;
+      color: #64748b;
+      letter-spacing: 1px;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2 id="title" style="text-align: center;">Login</h2>
+  <div class="login-container">
+    <div class="logo">PRIVATE CHAT</div>
+    <div class="subtitle">End-to-End Encrypted Messaging</div>
+    
     <div id="msg"></div>
-    <input type="text" id="username" placeholder="Username" autocomplete="off">
-    <input type="password" id="password" placeholder="Password">
+    <input type="text" id="username" placeholder="Enter Username" autocomplete="off">
+    <input type="password" id="password" placeholder="Enter Password">
     <button onclick="submitForm()" id="btn">Login</button>
-    <div class="toggle" onclick="toggleMode()" id="toggle-text">Naya account banao? Register karo</div>
+    
+    <div class="toggle-text" onclick="toggleMode()" id="toggle-text">Don't have an account? Register</div>
   </div>
+
+  <div class="footer">POWERED BY TRIDEVCYBERWARRIOR</div>
 
   <script>
     let isLogin = true;
     function toggleMode() {
       isLogin = !isLogin;
-      document.getElementById('title').innerText = isLogin ? 'Login' : 'Register';
       document.getElementById('btn').innerText = isLogin ? 'Login' : 'Register';
-      document.getElementById('toggle-text').innerText = isLogin ? 'Naya account banao? Register karo' : 'Pehle se account hai? Login karo';
+      document.getElementById('toggle-text').innerText = isLogin ? "Don't have an account? Register" : 'Already have an account? Login';
       document.getElementById('msg').innerText = '';
     }
 
     async function submitForm() {
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
-      if (!username || !password) return document.getElementById('msg').innerText = "Dono bharo!";
+      const msgBox = document.getElementById('msg');
+
+      if (!username || !password) {
+        msgBox.innerText = "Username and password required!";
+        return;
+      }
 
       const url = isLogin ? '/api/login' : '/api/register';
       const res = await fetch(url, {
@@ -47,15 +156,16 @@
       const data = await res.json();
 
       if (data.error) {
-        document.getElementById('msg').innerText = data.error;
+        msgBox.style.color = '#ef4444';
+        msgBox.innerText = data.error;
       } else {
         if (isLogin) {
           localStorage.setItem('chatUser', data.username);
           window.location.href = '/chat';
         } else {
-          document.getElementById('msg').style.color = 'green';
-          document.getElementById('msg').innerText = "Account ban gaya! Ab login karo.";
-          setTimeout(() => { toggleMode(); document.getElementById('msg').style.color = 'red'; }, 1500);
+          msgBox.style.color = '#10b981'; // Green
+          msgBox.innerText = "Registration successful! Please login.";
+          setTimeout(() => { toggleMode(); msgBox.innerText = ''; }, 2000);
         }
       }
     }
