@@ -5,21 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Dashboard | TridevChat</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Outfit', sans-serif; background: #050505; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
 
     /* --- SIDEBAR --- */
     .sidebar { width: 360px; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; }
+    
     .sidebar-header { padding: 20px; background: #0a0a0a; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .sidebar-header h3 { color: #38bdf8; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
     
+    .welcome-text { padding: 10px 20px 0; font-size: 13px; color: #888; letter-spacing: 0.5px; }
+    .welcome-text span { color: #fff; font-weight: 600; font-size: 15px; }
+
     .search-box { padding: 15px; }
     .search-box input { 
       width: 100%; padding: 12px 20px; background: rgba(255,255,255,0.03); 
       border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; 
-      color: white; outline: none; transition: 0.3s; 
+      color: white; outline: none; transition: 0.3s; font-family: 'Outfit';
     }
     .search-box input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.2); }
 
@@ -37,7 +41,7 @@
 
     .logout-btn { 
       background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); 
-      padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; font-weight: 600;
+      padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; font-weight: 600; font-family: 'Outfit';
     }
     .logout-btn:hover { background: #ef4444; color: #fff; box-shadow: 0 0 15px rgba(239,68,68,0.4); }
 
@@ -59,7 +63,6 @@
       position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
       box-shadow: 0 5px 15px rgba(0,0,0,0.2);
     }
-    
     @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
 
     #messages li.my-msg { align-self: flex-end; background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #fff; border-bottom-right-radius: 4px; }
@@ -72,7 +75,7 @@
     .input-area { background: #0a0a0a; padding: 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); }
     input[type="text"] { 
       flex: 1; padding: 16px 20px; background: #151515; border: 1px solid rgba(255,255,255,0.1); 
-      border-radius: 30px; color: white; outline: none; font-size: 15px; transition: 0.3s;
+      border-radius: 30px; color: white; outline: none; font-size: 15px; transition: 0.3s; font-family: 'Outfit';
     }
     input[type="text"]:focus { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.1); }
     
@@ -89,7 +92,6 @@
 
     img, video { max-width: 100%; border-radius: 12px; margin-top: 10px; }
 
-    /* Notification */
     .toast-notification {
       position: absolute; top: 80px; right: 20px; left: 20px; background: rgba(20,20,20,0.95); border-left: 4px solid #38bdf8;
       padding: 15px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
@@ -103,7 +105,6 @@
 
     .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 15px; color: #38bdf8; }
 
-    /* --- MOBILE FIX --- */
     @media (max-width: 768px) {
       .sidebar { width: 100%; position: absolute; height: 100%; z-index: 10; }
       .main-chat { width: 100%; position: absolute; height: 100%; z-index: 20; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -121,8 +122,13 @@
       <h3>Messages</h3>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
+    
+    <!-- Welcome Message -->
+    <div class="welcome-text">Welcome, <span id="welcomeName"></span> 👋</div>
+
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search chats..." onkeyup="filterChats()">
+      <!-- Enter dabane se naya chat khulega -->
+      <input type="text" id="searchInput" placeholder="Search or type username + Enter" onkeyup="handleSearch(event)" oninput="filterChats()">
     </div>
     <div class="chat-list" id="chatList"></div>
   </div>
@@ -158,6 +164,9 @@
       myUsername = localStorage.getItem('chatUser');
       if (!myUsername) return window.location.href = '/'; 
       
+      // Welcome message set karo
+      document.getElementById('welcomeName').innerText = myUsername;
+
       socket = io({ auth: { username: myUsername } });
       socket.on('private message', (msg) => handleIncomingMessage(msg));
       loadRecentChats();
@@ -176,6 +185,26 @@
         unreadMessages[msg.from] = true;
         loadRecentChats(); 
       }
+    }
+
+    // Search box logic (Enter dabane par naya chat)
+    function handleSearch(event) {
+      if (event.key === 'Enter') {
+        const username = document.getElementById('searchInput').value.trim();
+        if (username && username !== myUsername) {
+          document.getElementById('searchInput').value = ''; // Clear box
+          openChat(username); // Direct chat open
+        }
+      }
+    }
+
+    // Existing chats ko filter karna
+    function filterChats() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.chat-item').forEach(item => {
+        const name = item.querySelector('.name').innerText.toLowerCase();
+        item.style.display = name.includes(query) ? 'flex' : 'none';
+      });
     }
 
     function showNotification(from, text) {
@@ -200,7 +229,7 @@
         chatList.innerHTML = '';
         
         if (chats.length === 0) {
-          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#666; font-size:13px;">No recent chats. Search username to start.</div>`;
+          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#666; font-size:13px;">No recent chats. Type username above and press Enter.</div>`;
         }
         
         chats.forEach(chat => {
@@ -215,14 +244,6 @@
           chatList.appendChild(div);
         });
       } catch (err) { console.log(err); }
-    }
-
-    function filterChats() {
-      const query = document.getElementById('searchInput').value.toLowerCase();
-      document.querySelectorAll('.chat-item').forEach(item => {
-        const name = item.querySelector('.name').innerText.toLowerCase();
-        item.style.display = name.includes(query) ? 'flex' : 'none';
-      });
     }
 
     async function openChat(username) {
