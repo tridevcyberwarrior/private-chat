@@ -127,16 +127,19 @@ app.get('/api/recent-chats/:username', async (req, res) => {
   }
 });
 
-// --- NAYA ROUTE: Users ko search karne ke liye ---
+// Search users by username
 app.get('/api/search-users/:query', async (req, res) => {
   try {
-    const query = req.params.query;
+    const searchQuery = req.params.query.trim();
+    if (!searchQuery) return res.json([]);
+
     const users = await User.find({ 
-      username: { $regex: query, $options: 'i' } 
+      username: { $regex: searchQuery, $options: 'i' } 
     }).limit(10);
 
     res.json(users.map(u => ({ username: u.username })));
   } catch (err) {
+    console.error("Search error:", err);
     res.status(500).json({ error: "Search failed" });
   }
 });
