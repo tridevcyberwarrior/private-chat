@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Chat Dashboard</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
@@ -11,7 +11,10 @@
     body { font-family: 'Inter', sans-serif; background: #0b141a; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
 
     /* --- LEFT SIDEBAR (Chats) --- */
-    .sidebar { width: 350px; background: #111b21; border-right: 1px solid #222d34; display: flex; flex-direction: column; }
+    .sidebar { 
+      width: 350px; background: #111b21; border-right: 1px solid #222d34; 
+      display: flex; flex-direction: column; transition: transform 0.3s ease;
+    }
     .sidebar-header { padding: 15px 20px; background: #202c33; display: flex; justify-content: space-between; align-items: center; }
     .sidebar-header h3 { color: #38bdf8; font-size: 16px; }
     .search-box { padding: 10px; background: #111b21; }
@@ -22,7 +25,7 @@
     .chat-item .name { font-weight: 600; font-size: 15px; color: #e9edef; margin-bottom: 4px; }
     .chat-item .last-msg { font-size: 13px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     
-    /* Unread Indicator Dot */
+    /* Unread Dot */
     .unread-dot { width: 10px; height: 10px; background: #00a884; border-radius: 50%; position: absolute; right: 20px; top: 20px; display: none; }
     .chat-item.has-unread .unread-dot { display: block; }
 
@@ -38,47 +41,51 @@
       background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
       background-size: cover; opacity: 0.9;
     }
-    #messages li { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; position: relative; animation: fadeIn 0.2s ease-out; }
+    #messages li { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; position: relative; animation: fadeIn 0.2s ease-out; }
     #messages li.my-msg { align-self: flex-end; background: #005c4b; border-bottom-right-radius: 2px; }
     #messages li.their-msg { align-self: flex-start; background: #202c33; border-bottom-left-radius: 2px; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .time { display: block; font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 4px; text-align: right; }
 
-    .input-area { background: #202c33; padding: 15px; display: flex; gap: 10px; align-items: center; }
+    .input-area { background: #202c33; padding: 10px; display: flex; gap: 8px; align-items: center; }
     input[type="text"] { flex: 1; padding: 12px; background: #2a3942; border: none; border-radius: 8px; color: white; outline: none; }
     input[type="file"] { display: none; }
     .attach-btn { background: #2a3942; color: #8696a0; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 18px; }
     .attach-btn:hover { color: #e9edef; }
-    button.send-btn { padding: 12px 25px; background: #00a884; color: #111b21; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    button.send-btn { padding: 12px 20px; background: #00a884; color: #111b21; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; }
     button.send-btn:hover { background: #029071; }
     img, video { max-width: 100%; border-radius: 6px; margin-top: 6px; }
 
-    .footer { position: fixed; bottom: 5px; right: 10px; font-size: 10px; color: #475569; }
-
-    /* Notification Popup (Top Right) */
+    /* Notification Popup */
     .toast-notification {
-      position: absolute; top: 70px; right: 20px; background: #202c33; border-left: 4px solid #00a884;
-      padding: 15px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      position: absolute; top: 70px; right: 20px; left: 20px; background: #202c33; border-left: 4px solid #00a884;
+      padding: 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
       color: #e9edef; z-index: 100; animation: slideIn 0.3s ease-out; cursor: pointer;
-      display: flex; flex-direction: column; gap: 4px; width: 250px;
+      display: flex; flex-direction: column; gap: 4px;
     }
     .toast-notification strong { color: #38bdf8; font-size: 14px; }
     .toast-notification span { font-size: 13px; color: #8696a0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    
-    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     @keyframes fadeOut { to { opacity: 0; } }
 
+    .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 15px; color: #8696a0; }
+
+    /* --- MOBILE VIEW FIX --- */
     @media (max-width: 768px) {
-      .sidebar { width: 100%; display: none; }
-      .main-chat { width: 100%; }
-      .sidebar.active { display: flex; position: absolute; z-index: 10; height: 100%; }
-      .main-chat.hidden { display: none; }
-      .back-btn { display: block !important; cursor: pointer; font-size: 20px; margin-right: 15px; }
+      .sidebar { width: 100%; position: absolute; height: 100%; z-index: 10; }
+      .main-chat { width: 100%; position: absolute; height: 100%; z-index: 20; transform: translateX(100%); transition: transform 0.3s ease; }
+      
+      .main-chat.open { transform: translateX(0); }
+      
+      .back-btn { display: block; }
+      .input-area { padding: 8px; }
+      input[type="text"] { padding: 10px; font-size: 14px; }
+      button.send-btn { padding: 10px 15px; }
     }
-    .back-btn { display: none; }
   </style>
 </head>
 <body>
+  <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <h3>Chats</h3>
@@ -90,16 +97,19 @@
     <div class="chat-list" id="chatList"></div>
   </div>
 
+  <!-- MAIN CHAT -->
   <div class="main-chat" id="mainChat">
     <div class="chat-header">
       <div style="display:flex; align-items:center;">
-        <span class="back-btn" onclick="toggleSidebar()">←</span>
+        <span class="back-btn" onclick="closeChatMobile()">←</span>
         <h3 id="chatWithName">Select a chat</h3>
       </div>
     </div>
+    
     <ul id="messages">
       <div style="text-align:center; color:#8696a0; margin-top:20px;">Select a chat to start messaging</div>
     </ul>
+    
     <div class="input-area" id="inputArea" style="display:none;">
       <label for="fileInput" class="attach-btn">📎</label>
       <input type="file" id="fileInput" accept="image/*,video/*" onchange="showFileName()" />
@@ -108,14 +118,12 @@
     </div>
   </div>
 
-  <div class="footer">POWERED BY TRIDEVCYBERWARRIOR</div>
-
   <script src="/socket.io/socket.io.js"></script>
   <script>
     let socket, myUsername, currentChatUser = null;
-    const unreadMessages = {}; // Track unread messages
+    const unreadMessages = {}; 
 
-    // Base64 Notification Sound (Ting sound)
+    // Notification Sound Base64
     const notifSound = new Audio("data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk");
 
     window.onload = () => {
@@ -124,7 +132,6 @@
       
       socket = io({ auth: { username: myUsername } });
       
-      // Naya Message receive hone par
       socket.on('private message', (msg) => {
         handleIncomingMessage(msg);
       });
@@ -137,34 +144,25 @@
       window.location.href = '/';
     }
 
-    // Incoming Message Logic
     function handleIncomingMessage(msg) {
-      const { from, text, fileUrl } = msg;
+      const { from, text } = msg;
 
-      // 1. Agar main usi user ke chat box mein hoon, toh seedha display karo
       if (currentChatUser === from || from === myUsername) {
         displayMessage(msg);
       } else {
-        // 2. Agar dusre chat mein hoon ya koi aur message aaya, toh Notification dikhao
         showNotification(from, text || '📷 Media');
-        
-        // 3. Unread dot track karo (agar wo user Recent Chats list mein hai)
         unreadMessages[from] = true;
-        loadRecentChats(); // List refresh karo taaki dot dikhe
+        loadRecentChats(); 
       }
     }
 
-    // Toast Notification dikhana
     function showNotification(from, text) {
-      // Sound bajao
       notifSound.play().catch(e => console.log("Audio block", e));
 
-      // Popup banao
       const toast = document.createElement('div');
       toast.className = 'toast-notification';
       toast.innerHTML = `<strong>New Message from ${from}</strong><span>${text}</span>`;
       
-      // Click karne pe us chat mein le jao
       toast.onclick = () => {
         openChat(from);
         toast.remove();
@@ -172,7 +170,6 @@
 
       document.getElementById('mainChat').appendChild(toast);
 
-      // 4 second baad popup hatao
       setTimeout(() => { 
         toast.style.animation = 'fadeOut 0.3s forwards';
         setTimeout(() => toast.remove(), 300);
@@ -215,23 +212,22 @@
 
     async function openChat(username) {
       currentChatUser = username;
-      delete unreadMessages[username]; // Jaise hi chat khule, unread clear
+      delete unreadMessages[username]; 
       document.getElementById('chatWithName').innerText = username;
       document.getElementById('inputArea').style.display = 'flex';
       document.getElementById('messages').innerHTML = '';
       
-      if (window.innerWidth <= 768) {
-        document.getElementById('sidebar').classList.remove('active');
-        document.getElementById('mainChat').classList.remove('hidden');
-      }
+      // Mobile pe chat open karo
+      document.getElementById('mainChat').classList.add('open');
       
       loadChatHistory(username);
-      loadRecentChats(); // Unread dot hatane ke liye refresh
+      loadRecentChats(); 
     }
 
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.add('active');
-      document.getElementById('mainChat').classList.add('hidden');
+    // Mobile pe back button dabane par chat band karo
+    function closeChatMobile() {
+      document.getElementById('mainChat').classList.remove('open');
+      currentChatUser = null;
     }
 
     async function loadChatHistory(to) {
