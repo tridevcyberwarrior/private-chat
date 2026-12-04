@@ -79,7 +79,7 @@ app.get('/api/messages', async (req, res) => {
   res.json(messages);
 });
 
-// --- NAYA ROUTE: Purani chats nikalne ke liye ---
+// Get Chat History between two users
 app.get('/api/chat/:user1/:user2', async (req, res) => {
   try {
     const { user1, user2 } = req.params;
@@ -92,6 +92,38 @@ app.get('/api/chat/:user1/:user2', async (req, res) => {
     res.json(messages);
   } catch (err) {
     res.status(500).json({ error: "Error loading messages" });
+  }
+});
+
+// Get Recent Chats List
+app.get('/api/recent-chats/:username', async (req, res) => {
+  try {
+    const username = req.params.username;
+    const messages = await Message.find({
+      $or: [{ from: username }, { to: username }]
+    }).sort({ createdAt: -1 });
+
+    const chatPartners = new Set();
+    messages.forEach(msg => {
+      if (msg.from !== username) chatPartners.add(msg.from);
+      if (msg.to !== username) chatPartners.add(msg.to);
+    });
+
+    const recentChats = Array.from(chatPartners).map(partner => {
+      const lastMsg = messages.find(m => 
+        (m.from === username && m.to === partner) || 
+        (m.from === partner && m.to === username)
+      );
+      return {
+        username: partner,
+        lastMessage: lastMsg.text || (lastMsg.fileType ? '📷 Media' : ''),
+        time: lastMsg.createdAt
+      };
+    });
+
+    res.json(recentChats);
+  } catch (err) {
+    res.status(500).json({ error: "Error loading recent chats" });
   }
 });
 
