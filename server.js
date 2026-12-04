@@ -11,14 +11,14 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
-app.use(express.json()); // JSON data read karne ke liye
-app.use(express.urlencoded({ extended: true })); // Form data ke liye
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
 
 // MongoDB Connect
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/privatechat');
 
-// --- User Model (Database mein save karne ke liye) ---
+// --- User Model ---
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true }
@@ -42,12 +42,12 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/chat', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
-// Register Route
+// Register
 app.post('/api/register', async (req, res) => {
   try {
     const { username, password } = req.body;
     const existing = await User.findOne({ username });
-    if (existing) return res.status(400).json({ error: "Username pehle se hai" });
+    if (existing) return res.status(400).json({ error: "Username already taken" });
     
     const hashedPassword = await bcrypt.hash(password, 10);
     await User.create({ username, password: hashedPassword });
@@ -57,15 +57,15 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
-// Login Route
+// Login
 app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
     const user = await User.findOne({ username });
-    if (!user) return res.status(400).json({ error: "User nahi mila" });
+    if (!user) return res.status(400).json({ error: "User not found" });
 
     const valid = await bcrypt.compare(password, user.password);
-    if (!valid) return res.status(400).json({ error: "Galat password" });
+    if (!valid) return res.status(400).json({ error: "Incorrect password" });
 
     res.json({ success: true, username: user.username });
   } catch (err) {
@@ -73,24 +73,39 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// Admin API
+// Get All Messages (Admin)
 app.get('/api/messages', async (req, res) => {
   const messages = await Message.find().sort({ createdAt: 1 });
   res.json(messages);
 });
 
-// --- SOCKET.IO CHAT LOGIC ---
+// --- NAYA ROUTE: Purani chats nikalne ke liye ---
+app.get('/api/chat/:user1/:user2', async (req, res) => {
+  try {
+    const { user1, user2 } = req.params;
+    const messages = await Message.find({
+      $or: [
+        { from: user1, to: user2 },
+        { from: user2, to: user1 }
+      ]
+    }).sort({ createdAt: 1 });
+    res.json(messages);
+  } catch (err) {
+    res.status(500).json({ error: "Error loading messages" });
+  }
+});
+
+// --- SOCKET.IO ---
 io.use((socket, next) => {
   const { username } = socket.handshake.auth;
   if (username) { socket.username = username; next(); }
-  else next(new Error("Login karo"));
+  else next(new Error("Login required"));
 });
 
 io.on('connection', (socket) => {
   socket.join(socket.username);
 
   socket.on('private message', async ({ to, text, fileUrl, fileType }) => {
-    // Trim spaces from username
     const targetUser = to.trim(); 
     
     const msg = await Message.create({
@@ -106,4 +121,4 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server chal raha hai port ${PORT}`));
+server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
