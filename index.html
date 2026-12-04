@@ -217,7 +217,8 @@
               const div = document.createElement('div');
               div.className = 'search-result-item';
               div.innerText = user.username;
-              div.onmousedown = () => { 
+              div.onmousedown = (e) => { 
+                e.preventDefault(); 
                 openChat(user.username);
                 resultsBox.classList.remove('active');
                 document.getElementById('searchInput').value = '';
@@ -226,7 +227,9 @@
             });
           }
           resultsBox.classList.add('active');
-        } catch (err) { console.log(err); }
+        } catch (err) { 
+          console.error("Search error:", err);
+        }
       }, 300);
     }
 
@@ -328,6 +331,4 @@
       
       let html = `<div>${text || ''}</div>`;
       if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
-      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
-      
-      const
+      if (fileUrl && fileType === 'video') html += `<video
