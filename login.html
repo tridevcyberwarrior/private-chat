@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login - Private Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; background: #f0f2f5; }
+    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    input { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #0056b3; }
+    .toggle { text-align: center; margin-top: 10px; color: #007bff; cursor: pointer; font-size: 14px; }
+    #msg { text-align: center; color: red; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="title" style="text-align: center;">Login</h2>
+    <div id="msg"></div>
+    <input type="text" id="username" placeholder="Username" autocomplete="off">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="submitForm()" id="btn">Login</button>
+    <div class="toggle" onclick="toggleMode()" id="toggle-text">Naya account banao? Register karo</div>
+  </div>
+
+  <script>
+    let isLogin = true;
+    function toggleMode() {
+      isLogin = !isLogin;
+      document.getElementById('title').innerText = isLogin ? 'Login' : 'Register';
+      document.getElementById('btn').innerText = isLogin ? 'Login' : 'Register';
+      document.getElementById('toggle-text').innerText = isLogin ? 'Naya account banao? Register karo' : 'Pehle se account hai? Login karo';
+      document.getElementById('msg').innerText = '';
+    }
+
+    async function submitForm() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || !password) return document.getElementById('msg').innerText = "Dono bharo!";
+
+      const url = isLogin ? '/api/login' : '/api/register';
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+
+      if (data.error) {
+        document.getElementById('msg').innerText = data.error;
+      } else {
+        if (isLogin) {
+          localStorage.setItem('chatUser', data.username);
+          window.location.href = '/chat';
+        } else {
+          document.getElementById('msg').style.color = 'green';
+          document.getElementById('msg').innerText = "Account ban gaya! Ab login karo.";
+          setTimeout(() => { toggleMode(); document.getElementById('msg').style.color = 'red'; }, 1500);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
