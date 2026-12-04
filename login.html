@@ -21,7 +21,6 @@
       position: relative;
     }
 
-    /* Glowing Background Effects */
     .glow {
       position: absolute;
       width: 400px;
@@ -38,7 +37,6 @@
       100% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
     }
 
-    /* Login Card */
     .login-container {
       position: relative;
       z-index: 1;
@@ -60,119 +58,51 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .logo {
-      font-size: 28px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 5px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
+    .logo { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 5px; letter-spacing: 2px; text-transform: uppercase; }
     .logo span { color: #38bdf8; }
-
-    .subtitle {
-      font-size: 14px;
-      color: #888;
-      margin-bottom: 35px;
-      font-weight: 300;
-      letter-spacing: 1px;
-    }
+    .subtitle { font-size: 14px; color: #888; margin-bottom: 35px; font-weight: 300; letter-spacing: 1px; }
 
     .input-group { position: relative; margin-bottom: 20px; }
-    
     .input-group input {
-      width: 100%;
-      padding: 16px 20px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      color: #fff;
-      font-size: 15px;
-      font-family: 'Outfit', sans-serif;
-      outline: none;
-      transition: all 0.3s ease;
+      width: 100%; padding: 16px 20px; background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+      color: #fff; font-size: 15px; font-family: 'Outfit', sans-serif;
+      outline: none; transition: all 0.3s ease;
     }
-
-    .input-group input:focus {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.05);
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
-    }
-
+    .input-group input:focus { border-color: #38bdf8; background: rgba(56, 189, 248, 0.05); box-shadow: 0 0 15px rgba(56, 189, 248, 0.2); }
     .input-group input::placeholder { color: #666; }
 
     button {
-      width: 100%;
-      padding: 16px;
-      background: #38bdf8;
-      color: #000;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      font-family: 'Outfit', sans-serif;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      margin-top: 10px;
-      letter-spacing: 1px;
-      box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
+      width: 100%; padding: 16px; background: #38bdf8; color: #000;
+      border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+      font-family: 'Outfit', sans-serif; cursor: pointer; transition: all 0.3s ease;
+      margin-top: 10px; letter-spacing: 1px; box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
     }
+    button:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 15px 25px rgba(56, 189, 248, 0.4); }
 
-    button:hover {
-      background: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 15px 25px rgba(56, 189, 248, 0.4);
-    }
-
-    .toggle-text {
-      margin-top: 25px;
-      font-size: 14px;
-      color: #888;
-      cursor: pointer;
-      transition: 0.3s;
-    }
+    .toggle-text { margin-top: 25px; font-size: 14px; color: #888; cursor: pointer; transition: 0.3s; }
     .toggle-text:hover { color: #38bdf8; }
 
-    #msg {
-      color: #ef4444;
-      font-size: 14px;
-      margin-bottom: 15px;
-      min-height: 20px;
-      font-weight: 500;
-    }
+    #msg { color: #ef4444; font-size: 14px; margin-bottom: 15px; min-height: 20px; font-weight: 500; }
 
-    .footer {
-      position: absolute;
-      bottom: 20px;
-      font-size: 11px;
-      color: #444;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      z-index: 1;
-    }
+    .footer { position: absolute; bottom: 20px; font-size: 11px; color: #444; letter-spacing: 2px; text-transform: uppercase; z-index: 1; }
   </style>
 </head>
 <body>
   <div class="glow"></div>
-  
   <div class="login-container">
     <div class="logo">TRIDEV<span>CHAT</span></div>
     <div class="subtitle">Secure & Anonymous Messaging</div>
-    
     <div id="msg"></div>
-    
     <div class="input-group">
       <input type="text" id="username" placeholder="Username" autocomplete="off">
     </div>
     <div class="input-group">
       <input type="password" id="password" placeholder="Password">
     </div>
-    
     <button onclick="submitForm()" id="btn">Login</button>
-    
     <div class="toggle-text" onclick="toggleMode()" id="toggle-text">Don't have an account? <span style="color:#38bdf8;">Register</span></div>
   </div>
-
   <div class="footer">POWERED BY TRIDEVCYBERWARRIOR</div>
 
   <script>
