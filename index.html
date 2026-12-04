@@ -11,7 +11,7 @@
     body { font-family: 'Outfit', sans-serif; background: #050505; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
 
     /* --- SIDEBAR --- */
-    .sidebar { width: 360px; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; }
+    .sidebar { width: 360px; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; position: relative; }
     
     .sidebar-header { padding: 20px; background: #0a0a0a; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .sidebar-header h3 { color: #38bdf8; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
@@ -19,13 +19,28 @@
     .welcome-text { padding: 10px 20px 0; font-size: 13px; color: #888; letter-spacing: 0.5px; }
     .welcome-text span { color: #fff; font-weight: 600; font-size: 15px; }
 
-    .search-box { padding: 15px; }
+    .search-box { padding: 15px; position: relative; }
     .search-box input { 
       width: 100%; padding: 12px 20px; background: rgba(255,255,255,0.03); 
       border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; 
       color: white; outline: none; transition: 0.3s; font-family: 'Outfit';
     }
     .search-box input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.2); }
+
+    /* Search Results Dropdown */
+    .search-results {
+      position: absolute; top: 60px; left: 15px; right: 15px;
+      background: #151515; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      max-height: 250px; overflow-y: auto; z-index: 50; display: none;
+    }
+    .search-results.active { display: block; }
+    .search-result-item {
+      padding: 12px 20px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; align-items: center; gap: 10px; font-size: 14px; color: #fff;
+    }
+    .search-result-item:hover { background: rgba(56,189,248,0.1); }
+    .search-result-item::before { content: '👤'; font-size: 16px; }
 
     .chat-list { flex: 1; overflow-y: auto; padding: 10px; }
     .chat-list::-webkit-scrollbar { width: 5px; }
@@ -123,13 +138,13 @@
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
     
-    <!-- Welcome Message -->
     <div class="welcome-text">Welcome, <span id="welcomeName"></span> 👋</div>
 
     <div class="search-box">
-      <!-- Enter dabane se naya chat khulega -->
-      <input type="text" id="searchInput" placeholder="Search or type username + Enter" onkeyup="handleSearch(event)" oninput="filterChats()">
+      <input type="text" id="searchInput" placeholder="Search users..." autocomplete="off" oninput="debounceSearch()" onblur="hideSearchResults()">
+      <div class="search-results" id="searchResults"></div>
     </div>
+    
     <div class="chat-list" id="chatList"></div>
   </div>
 
@@ -157,6 +172,7 @@
   <script>
     let socket, myUsername, currentChatUser = null;
     const unreadMessages = {}; 
+    let searchTimeout;
 
     const notifSound = new Audio("data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk");
 
@@ -164,7 +180,6 @@
       myUsername = localStorage.getItem('chatUser');
       if (!myUsername) return window.location.href = '/'; 
       
-      // Welcome message set karo
       document.getElementById('welcomeName').innerText = myUsername;
 
       socket = io({ auth: { username: myUsername } });
@@ -177,6 +192,51 @@
       window.location.href = '/';
     }
 
+    // --- SEARCH LOGIC ---
+    function debounceSearch() {
+      clearTimeout(searchTimeout);
+      const query = document.getElementById('searchInput').value.trim();
+      const resultsBox = document.getElementById('searchResults');
+
+      if (query.length < 1) {
+        resultsBox.classList.remove('active');
+        return;
+      }
+
+      searchTimeout = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/search-users/${query}`);
+          const users = await res.json();
+          
+          resultsBox.innerHTML = '';
+          if (users.length === 0) {
+            resultsBox.innerHTML = `<div class="search-result-item" style="cursor:default; color:#666;">No users found</div>`;
+          } else {
+            users.forEach(user => {
+              if (user.username === myUsername) return; 
+              const div = document.createElement('div');
+              div.className = 'search-result-item';
+              div.innerText = user.username;
+              div.onmousedown = () => { 
+                openChat(user.username);
+                resultsBox.classList.remove('active');
+                document.getElementById('searchInput').value = '';
+              };
+              resultsBox.appendChild(div);
+            });
+          }
+          resultsBox.classList.add('active');
+        } catch (err) { console.log(err); }
+      }, 300);
+    }
+
+    function hideSearchResults() {
+      setTimeout(() => {
+        document.getElementById('searchResults').classList.remove('active');
+      }, 200);
+    }
+
+    // --- CHAT LOGIC ---
     function handleIncomingMessage(msg) {
       if (currentChatUser === msg.from || msg.from === myUsername) {
         displayMessage(msg);
@@ -185,26 +245,6 @@
         unreadMessages[msg.from] = true;
         loadRecentChats(); 
       }
-    }
-
-    // Search box logic (Enter dabane par naya chat)
-    function handleSearch(event) {
-      if (event.key === 'Enter') {
-        const username = document.getElementById('searchInput').value.trim();
-        if (username && username !== myUsername) {
-          document.getElementById('searchInput').value = ''; // Clear box
-          openChat(username); // Direct chat open
-        }
-      }
-    }
-
-    // Existing chats ko filter karna
-    function filterChats() {
-      const query = document.getElementById('searchInput').value.toLowerCase();
-      document.querySelectorAll('.chat-item').forEach(item => {
-        const name = item.querySelector('.name').innerText.toLowerCase();
-        item.style.display = name.includes(query) ? 'flex' : 'none';
-      });
     }
 
     function showNotification(from, text) {
@@ -229,7 +269,7 @@
         chatList.innerHTML = '';
         
         if (chats.length === 0) {
-          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#666; font-size:13px;">No recent chats. Type username above and press Enter.</div>`;
+          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#666; font-size:13px;">No recent chats. Search username above to start.</div>`;
         }
         
         chats.forEach(chat => {
@@ -290,40 +330,4 @@
       if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
       if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
       
-      const timeStr = new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      html += `<span class="time">${timeStr}</span>`;
-      
-      li.innerHTML = html;
-      msgContainer.appendChild(li);
-      msgContainer.scrollTop = msgContainer.scrollHeight;
-    }
-
-    async function sendMessage() {
-      const text = document.getElementById('msgInput').value.trim();
-      const fileInput = document.getElementById('fileInput');
-      if (!currentChatUser) return alert("Select a chat first!");
-      if (!text && fileInput.files.length === 0) return;
-
-      let fileUrl = '', fileType = '';
-      if (fileInput.files.length > 0) {
-        const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
-        const res = await fetch('/upload', { method: 'POST', body: formData });
-        const data = await res.json();
-        fileUrl = data.url;
-        fileType = data.type;
-      }
-
-      socket.emit('private message', { to: currentChatUser, text, fileUrl, fileType });
-      document.getElementById('msgInput').value = '';
-      fileInput.value = '';
-    }
-
-    function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
-    function showFileName() {
-      const file = document.getElementById('fileInput').files[0];
-      if(file) alert("File attached: " + file.name);
-    }
-  </script>
-</body>
-</html>
+      const
