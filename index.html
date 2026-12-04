@@ -331,4 +331,42 @@
       
       let html = `<div>${text || ''}</div>`;
       if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
-      if (fileUrl && fileType === 'video') html += `<video
+      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
+      
+      const timeStr = new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      html += `<span class="time">${timeStr}</span>`;
+      
+      li.innerHTML = html;
+      msgContainer.appendChild(li);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = document.getElementById('msgInput').value.trim();
+      const fileInput = document.getElementById('fileInput');
+      if (!currentChatUser) return alert("Select a chat first!");
+      if (!text && fileInput.files.length === 0) return;
+
+      let fileUrl = '', fileType = '';
+      if (fileInput.files.length > 0) {
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        const res = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        fileUrl = data.url;
+        fileType = data.type;
+      }
+
+      socket.emit('private message', { to: currentChatUser, text, fileUrl, fileType });
+      document.getElementById('msgInput').value = '';
+      fileInput.value = '';
+    }
+
+    function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
+    function showFileName() {
+      const file = document.getElementById('fileInput').files[0];
+      if(file) alert("File attached: " + file.name);
+    }
+  </script>
+</body>
+</html>
