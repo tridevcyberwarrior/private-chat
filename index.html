@@ -1,62 +1,89 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Login - Private Chat</title>
+  <title>Chat</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    body { font-family: sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; background: #f0f2f5; }
-    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    input { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-    button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
-    button:hover { background: #0056b3; }
-    .toggle { text-align: center; margin-top: 10px; color: #007bff; cursor: pointer; font-size: 14px; }
-    #msg { text-align: center; color: red; margin-bottom: 10px; }
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 10px; }
+    #messages { list-style: none; padding: 0; height: 350px; overflow-y: auto; border: 1px solid #ccc; margin-bottom: 10px; background: #fff;}
+    #messages li { padding: 8px; border-bottom: 1px solid #eee; }
+    .time { font-size: 0.75em; color: #888; margin-left: 8px; }
+    input, button { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    img, video { max-width: 200px; max-height: 150px; display: block; margin-top: 4px; }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .logout { color: red; cursor: pointer; font-size: 14px; text-decoration: underline; background: none; width: auto; padding: 0; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2 id="title" style="text-align: center;">Login</h2>
-    <div id="msg"></div>
-    <input type="text" id="username" placeholder="Username" autocomplete="off">
-    <input type="password" id="password" placeholder="Password">
-    <button onclick="submitForm()" id="btn">Login</button>
-    <div class="toggle" onclick="toggleMode()" id="toggle-text">Naya account banao? Register karo</div>
+  <div class="header">
+    <h3 id="myNameDisplay">Chat</h3>
+    <button class="logout" onclick="logout()">Logout</button>
   </div>
+  
+  <ul id="messages"></ul>
+  <input id="toUser" placeholder="Kisko bhejna hai (username)" />
+  <input id="msgInput" placeholder="Message..." />
+  <input type="file" id="fileInput" accept="image/*,video/*" />
+  <button onclick="sendMessage()">Bhej</button>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script>
-    let isLogin = true;
-    function toggleMode() {
-      isLogin = !isLogin;
-      document.getElementById('title').innerText = isLogin ? 'Login' : 'Register';
-      document.getElementById('btn').innerText = isLogin ? 'Login' : 'Register';
-      document.getElementById('toggle-text').innerText = isLogin ? 'Naya account banao? Register karo' : 'Pehle se account hai? Login karo';
-      document.getElementById('msg').innerText = '';
+    let socket, myUsername;
+
+    // Check if logged in
+    window.onload = () => {
+      myUsername = localStorage.getItem('chatUser');
+      if (!myUsername) {
+        window.location.href = '/'; // Agar login nahi hai toh login page pe bhej do
+        return;
+      }
+      document.getElementById('myNameDisplay').innerText = `Chat - ${myUsername}`;
+      
+      socket = io({ auth: { username: myUsername } });
+      
+      socket.on('connect', () => {
+        console.log('Connected as', myUsername);
+      });
+      
+      socket.on('private message', displayMessage);
     }
 
-    async function submitForm() {
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value;
-      if (!username || !password) return document.getElementById('msg').innerText = "Dono bharo!";
+    function logout() {
+      localStorage.removeItem('chatUser');
+      window.location.href = '/';
+    }
 
-      const url = isLogin ? '/api/login' : '/api/register';
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-      });
-      const data = await res.json();
+    function displayMessage({ from, text, fileUrl, fileType, createdAt }) {
+      const li = document.createElement('li');
+      let html = `<strong>${from}</strong>: ${text || ''} <span class="time">${new Date(createdAt).toLocaleString()}</span>`;
+      if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
+      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
+      li.innerHTML = html;
+      document.getElementById('messages').appendChild(li);
+    }
 
-      if (data.error) {
-        document.getElementById('msg').innerText = data.error;
-      } else {
-        if (isLogin) {
-          localStorage.setItem('chatUser', data.username);
-          window.location.href = '/chat';
-        } else {
-          document.getElementById('msg').style.color = 'green';
-          document.getElementById('msg').innerText = "Account ban gaya! Ab login karo.";
-          setTimeout(() => { toggleMode(); document.getElementById('msg').style.color = 'red'; }, 1500);
-        }
+    async function sendMessage() {
+      const to = document.getElementById('toUser').value.trim(); // Trim lagaya
+      const text = document.getElementById('msgInput').value.trim();
+      const fileInput = document.getElementById('fileInput');
+      
+      if (!to) return alert("Dost ka username daalo");
+
+      let fileUrl = '', fileType = '';
+      if (fileInput.files.length > 0) {
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        const res = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        fileUrl = data.url;
+        fileType = data.type;
+      }
+
+      if (text || fileUrl) {
+        socket.emit('private message', { to, text, fileUrl, fileType });
+        document.getElementById('msgInput').value = '';
+        fileInput.value = '';
       }
     }
   </script>
