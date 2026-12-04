@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Admin Panel</title>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
   <style>
-    body { font-family: monospace; max-width: 800px; margin: 20px auto; padding: 10px; }
-    .msg { border-bottom: 1px solid #ddd; padding: 8px; }
-    .meta { color: #666; font-size: 0.85em; }
-    img, video { max-width: 150px; max-height: 100px; }
+    body { background: #0f172a; color: #e2e8f0; font-family: monospace; padding: 20px; }
+    h1 { color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+    .msg { background: #1e293b; border-left: 4px solid #38bdf8; padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+    .meta { color: #94a3b8; font-size: 12px; margin-bottom: 5px; }
+    img, video { max-width: 200px; border-radius: 4px; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <h1>Admin Panel — Saare Messages</h1>
+  <h1>System Logs (Admin)</h1>
   <div id="list"></div>
 
   <script>
