@@ -10,14 +10,15 @@
     body {
       margin: 0; padding: 0;
       font-family: 'Inter', sans-serif;
-      background: #0f172a; color: #e2e8f0; height: 100vh;
+      background: #0b141a; /* WhatsApp Dark Theme Background */
+      color: #e2e8f0; height: 100vh;
       display: flex; flex-direction: column;
     }
 
     .navbar {
-      background: rgba(30, 41, 59, 0.9); padding: 15px 20px;
+      background: #202c33; padding: 15px 20px;
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.05); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
     }
 
     .navbar h3 { margin: 0; font-size: 16px; font-weight: 500; color: #38bdf8; }
@@ -40,42 +41,62 @@
       overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
     }
 
+    /* Chat Bubble Base Style */
     #messages li {
-      background: rgba(30, 41, 59, 0.8); padding: 12px 15px;
-      border-radius: 8px; border-left: 3px solid #38bdf8;
-      font-size: 14px; line-height: 1.4; word-wrap: break-word;
-      animation: fadeIn 0.3s ease-out;
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      position: relative;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    /* Mera Message (Right Side) */
+    #messages li.my-msg {
+      align-self: flex-end;
+      background: #005c4b; /* WhatsApp Green */
+      color: #e9edef;
+      border-bottom-right-radius: 2px;
+    }
+
+    /* Dost ka Message (Left Side) */
+    #messages li.their-msg {
+      align-self: flex-start;
+      background: #202c33; /* Dark Grey */
+      color: #e9edef;
+      border-bottom-left-radius: 2px;
     }
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    .time { display: block; font-size: 11px; color: #64748b; margin-top: 5px; }
+    .time { display: block; font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 4px; text-align: right; }
 
     .input-area {
-      background: rgba(30, 41, 59, 0.9); padding: 15px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 10px;
+      background: #202c33; padding: 15px; border-radius: 12px;
+      display: flex; flex-direction: column; gap: 10px;
     }
 
     .row { display: flex; gap: 10px; }
 
     input[type="text"] {
-      flex: 1; padding: 12px; background: #0f172a;
-      border: 1px solid #334155; border-radius: 8px; color: white;
+      flex: 1; padding: 12px; background: #2a3942;
+      border: none; border-radius: 8px; color: white;
       outline: none; transition: 0.3s; font-family: 'Inter', sans-serif;
     }
-    input[type="text"]:focus { border-color: #38bdf8; }
 
-    input[type="file"] { color: #94a3b8; font-size: 13px; padding: 5px 0; }
+    input[type="file"] { color: #8696a0; font-size: 13px; padding: 5px 0; }
 
     button.send-btn {
-      padding: 12px 25px; background: #38bdf8; color: #0f172a;
+      padding: 12px 25px; background: #00a884; color: #111b21;
       border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s;
     }
-    button.send-btn:hover { background: #0ea5e9; }
+    button.send-btn:hover { background: #029071; }
 
-    img, video { max-width: 100%; border-radius: 8px; margin-top: 10px; }
+    img, video { max-width: 100%; border-radius: 6px; margin-top: 6px; }
 
-    .footer { text-align: center; font-size: 11px; color: #475569; padding: 10px; letter-spacing: 1px; }
+    .footer { text-align: center; font-size: 11px; color: #8696a0; padding: 10px; letter-spacing: 1px; }
     #myNameDisplay { color: #38bdf8; font-weight: 600; }
   </style>
 </head>
@@ -90,11 +111,10 @@
     
     <div class="input-area">
       <div class="row">
-        <!-- onblur se jab bahar click karega toh history load hogi -->
         <input type="text" id="toUser" placeholder="Recipient Username" onblur="loadChatHistory()" />
       </div>
       <div class="row">
-        <input type="text" id="msgInput" placeholder="Type your message here..." />
+        <input type="text" id="msgInput" placeholder="Type a message..." />
         <button class="send-btn" onclick="sendMessage()">Send</button>
       </div>
       <input type="file" id="fileInput" accept="image/*,video/*" />
@@ -122,20 +142,19 @@
       window.location.href = '/';
     }
 
-    // Purani chats load karne ka function
     async function loadChatHistory() {
       const to = document.getElementById('toUser').value.trim();
       if (!to || to === myUsername) return;
       
       const msgContainer = document.getElementById('messages');
-      msgContainer.innerHTML = ''; // Screen clear karo
+      msgContainer.innerHTML = ''; 
 
       try {
         const res = await fetch(`/api/chat/${myUsername}/${to}`);
         const messages = await res.json();
         
         if (messages.length === 0) {
-          msgContainer.innerHTML = `<li style="text-align:center; color:#64748b; border:none; background:none;">No previous messages with ${to}</li>`;
+          msgContainer.innerHTML = `<li style="text-align:center; color:#8696a0; border:none; background:none; align-self:center; font-size:12px;">No previous messages with ${to}</li>`;
           return;
         }
 
@@ -147,10 +166,24 @@
 
     function displayMessage({ from, text, fileUrl, fileType, createdAt }) {
       const li = document.createElement('li');
-      let html = `<strong>${from}</strong>: ${text || ''} <span class="time">${new Date(createdAt).toLocaleString()}</span>`;
       
+      // Logic: Agar message 'from' mere naam se hai, toh right side (my-msg) warna left side (their-msg)
+      if (from === myUsername) {
+        li.classList.add('my-msg');
+      } else {
+        li.classList.add('their-msg');
+      }
+
+      // Text HTML
+      let html = `<div>${text || ''}</div>`;
+      
+      // Media HTML
       if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
       if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
+      
+      // Time HTML
+      const timeStr = new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      html += `<span class="time">${timeStr}</span>`;
       
       li.innerHTML = html;
       const msgContainer = document.getElementById('messages');
@@ -177,6 +210,8 @@
       }
 
       socket.emit('private message', { to, text, fileUrl, fileType });
+      
+      // Input clear
       document.getElementById('msgInput').value = '';
       fileInput.value = '';
     }
