@@ -10,162 +10,73 @@
     body {
       margin: 0; padding: 0;
       font-family: 'Inter', sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
+      background: #0f172a; color: #e2e8f0; height: 100vh;
+      display: flex; flex-direction: column;
     }
 
     .navbar {
-      background: rgba(30, 41, 59, 0.9);
-      padding: 15px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-      backdrop-filter: blur(10px);
+      background: rgba(30, 41, 59, 0.9); padding: 15px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05); backdrop-filter: blur(10px);
     }
 
-    .navbar h3 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 500;
-      color: #38bdf8;
-    }
+    .navbar h3 { margin: 0; font-size: 16px; font-weight: 500; color: #38bdf8; }
 
     .logout-btn {
-      background: rgba(239, 68, 68, 0.1);
-      color: #ef4444;
-      border: 1px solid #ef4444;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: 0.3s;
+      background: rgba(239, 68, 68, 0.1); color: #ef4444;
+      border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.3s;
     }
-
-    .logout-btn:hover {
-      background: #ef4444;
-      color: #fff;
-    }
+    .logout-btn:hover { background: #ef4444; color: #fff; }
 
     .chat-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      max-width: 800px;
-      margin: 0 auto;
-      width: 100%;
-      padding: 15px;
-      box-sizing: border-box;
-      overflow: hidden;
+      flex: 1; display: flex; flex-direction: column;
+      max-width: 800px; margin: 0 auto; width: 100%;
+      padding: 15px; box-sizing: border-box; overflow: hidden;
     }
 
     #messages {
-      flex: 1;
-      list-style: none;
-      padding: 0;
-      margin: 0 0 15px 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      flex: 1; list-style: none; padding: 0; margin: 0 0 15px 0;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
     }
 
     #messages li {
-      background: rgba(30, 41, 59, 0.8);
-      padding: 12px 15px;
-      border-radius: 8px;
-      border-left: 3px solid #38bdf8;
-      font-size: 14px;
-      line-height: 1.4;
-      word-wrap: break-word;
+      background: rgba(30, 41, 59, 0.8); padding: 12px 15px;
+      border-radius: 8px; border-left: 3px solid #38bdf8;
+      font-size: 14px; line-height: 1.4; word-wrap: break-word;
       animation: fadeIn 0.3s ease-out;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    .time {
-      display: block;
-      font-size: 11px;
-      color: #64748b;
-      margin-top: 5px;
-    }
+    .time { display: block; font-size: 11px; color: #64748b; margin-top: 5px; }
 
     .input-area {
-      background: rgba(30, 41, 59, 0.9);
-      padding: 15px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.05);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: rgba(30, 41, 59, 0.9); padding: 15px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 10px;
     }
 
-    .row {
-      display: flex;
-      gap: 10px;
-    }
+    .row { display: flex; gap: 10px; }
 
     input[type="text"] {
-      flex: 1;
-      padding: 12px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      color: white;
-      outline: none;
-      transition: 0.3s;
+      flex: 1; padding: 12px; background: #0f172a;
+      border: 1px solid #334155; border-radius: 8px; color: white;
+      outline: none; transition: 0.3s; font-family: 'Inter', sans-serif;
     }
+    input[type="text"]:focus { border-color: #38bdf8; }
 
-    input[type="text"]:focus {
-      border-color: #38bdf8;
-    }
-
-    input[type="file"] {
-      color: #94a3b8;
-      font-size: 13px;
-      padding: 5px 0;
-    }
+    input[type="file"] { color: #94a3b8; font-size: 13px; padding: 5px 0; }
 
     button.send-btn {
-      padding: 12px 25px;
-      background: #38bdf8;
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.3s;
+      padding: 12px 25px; background: #38bdf8; color: #0f172a;
+      border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s;
     }
+    button.send-btn:hover { background: #0ea5e9; }
 
-    button.send-btn:hover {
-      background: #0ea5e9;
-    }
+    img, video { max-width: 100%; border-radius: 8px; margin-top: 10px; }
 
-    img, video {
-      max-width: 100%;
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-
-    .footer {
-      text-align: center;
-      font-size: 11px;
-      color: #475569;
-      padding: 10px;
-      letter-spacing: 1px;
-    }
-    
-    #myNameDisplay {
-      color: #38bdf8;
-      font-weight: 600;
-    }
+    .footer { text-align: center; font-size: 11px; color: #475569; padding: 10px; letter-spacing: 1px; }
+    #myNameDisplay { color: #38bdf8; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -179,7 +90,8 @@
     
     <div class="input-area">
       <div class="row">
-        <input type="text" id="toUser" placeholder="Recipient Username" />
+        <!-- onblur se jab bahar click karega toh history load hogi -->
+        <input type="text" id="toUser" placeholder="Recipient Username" onblur="loadChatHistory()" />
       </div>
       <div class="row">
         <input type="text" id="msgInput" placeholder="Type your message here..." />
@@ -210,6 +122,29 @@
       window.location.href = '/';
     }
 
+    // Purani chats load karne ka function
+    async function loadChatHistory() {
+      const to = document.getElementById('toUser').value.trim();
+      if (!to || to === myUsername) return;
+      
+      const msgContainer = document.getElementById('messages');
+      msgContainer.innerHTML = ''; // Screen clear karo
+
+      try {
+        const res = await fetch(`/api/chat/${myUsername}/${to}`);
+        const messages = await res.json();
+        
+        if (messages.length === 0) {
+          msgContainer.innerHTML = `<li style="text-align:center; color:#64748b; border:none; background:none;">No previous messages with ${to}</li>`;
+          return;
+        }
+
+        messages.forEach(msg => displayMessage(msg));
+      } catch (err) {
+        console.log("Error loading history", err);
+      }
+    }
+
     function displayMessage({ from, text, fileUrl, fileType, createdAt }) {
       const li = document.createElement('li');
       let html = `<strong>${from}</strong>: ${text || ''} <span class="time">${new Date(createdAt).toLocaleString()}</span>`;
@@ -220,7 +155,7 @@
       li.innerHTML = html;
       const msgContainer = document.getElementById('messages');
       msgContainer.appendChild(li);
-      msgContainer.scrollTop = msgContainer.scrollHeight; // Auto scroll to bottom
+      msgContainer.scrollTop = msgContainer.scrollHeight;
     }
 
     async function sendMessage() {
@@ -242,8 +177,6 @@
       }
 
       socket.emit('private message', { to, text, fileUrl, fileType });
-      
-      // Clear inputs
       document.getElementById('msgInput').value = '';
       fileInput.value = '';
     }
