@@ -7,117 +7,87 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
-    body {
-      margin: 0; padding: 0;
-      font-family: 'Inter', sans-serif;
-      background: #0b141a; /* WhatsApp Dark Theme Background */
-      color: #e2e8f0; height: 100vh;
-      display: flex; flex-direction: column;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #0b141a; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
 
-    .navbar {
-      background: #202c33; padding: 15px 20px;
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
+    /* --- LEFT SIDEBAR (Chats) --- */
+    .sidebar { width: 350px; background: #111b21; border-right: 1px solid #222d34; display: flex; flex-direction: column; }
+    .sidebar-header { padding: 15px 20px; background: #202c33; display: flex; justify-content: space-between; align-items: center; }
+    .sidebar-header h3 { color: #38bdf8; font-size: 16px; }
+    .search-box { padding: 10px; background: #111b21; }
+    .search-box input { width: 100%; padding: 10px 15px; background: #202c33; border: none; border-radius: 8px; color: white; outline: none; }
+    .chat-list { flex: 1; overflow-y: auto; }
+    .chat-item { padding: 15px 20px; border-bottom: 1px solid #202c33; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; }
+    .chat-item:hover, .chat-item.active { background: #2a3942; }
+    .chat-item .name { font-weight: 600; font-size: 15px; color: #e9edef; margin-bottom: 4px; }
+    .chat-item .last-msg { font-size: 13px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .navbar h3 { margin: 0; font-size: 16px; font-weight: 500; color: #38bdf8; }
-
-    .logout-btn {
-      background: rgba(239, 68, 68, 0.1); color: #ef4444;
-      border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px;
-      cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.3s;
-    }
+    /* --- RIGHT CHAT AREA --- */
+    .main-chat { flex: 1; display: flex; flex-direction: column; background: #0b141a; }
+    .chat-header { padding: 15px 20px; background: #202c33; border-bottom: 1px solid #222d34; display: flex; justify-content: space-between; align-items: center; }
+    .chat-header h3 { font-size: 16px; font-weight: 500; }
+    .logout-btn { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: 0.3s; }
     .logout-btn:hover { background: #ef4444; color: #fff; }
 
-    .chat-container {
-      flex: 1; display: flex; flex-direction: column;
-      max-width: 800px; margin: 0 auto; width: 100%;
-      padding: 15px; box-sizing: border-box; overflow: hidden;
-    }
-
     #messages {
-      flex: 1; list-style: none; padding: 0; margin: 0 0 15px 0;
-      overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+      background-size: cover; opacity: 0.9;
     }
-
-    /* Chat Bubble Base Style */
-    #messages li {
-      max-width: 75%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      line-height: 1.4;
-      word-wrap: break-word;
-      position: relative;
-      animation: fadeIn 0.2s ease-out;
-    }
-
-    /* Mera Message (Right Side) */
-    #messages li.my-msg {
-      align-self: flex-end;
-      background: #005c4b; /* WhatsApp Green */
-      color: #e9edef;
-      border-bottom-right-radius: 2px;
-    }
-
-    /* Dost ka Message (Left Side) */
-    #messages li.their-msg {
-      align-self: flex-start;
-      background: #202c33; /* Dark Grey */
-      color: #e9edef;
-      border-bottom-left-radius: 2px;
-    }
-
+    #messages li { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; position: relative; animation: fadeIn 0.2s ease-out; }
+    #messages li.my-msg { align-self: flex-end; background: #005c4b; border-bottom-right-radius: 2px; }
+    #messages li.their-msg { align-self: flex-start; background: #202c33; border-bottom-left-radius: 2px; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
     .time { display: block; font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 4px; text-align: right; }
 
-    .input-area {
-      background: #202c33; padding: 15px; border-radius: 12px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-
-    .row { display: flex; gap: 10px; }
-
-    input[type="text"] {
-      flex: 1; padding: 12px; background: #2a3942;
-      border: none; border-radius: 8px; color: white;
-      outline: none; transition: 0.3s; font-family: 'Inter', sans-serif;
-    }
-
-    input[type="file"] { color: #8696a0; font-size: 13px; padding: 5px 0; }
-
-    button.send-btn {
-      padding: 12px 25px; background: #00a884; color: #111b21;
-      border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s;
-    }
+    .input-area { background: #202c33; padding: 15px; display: flex; gap: 10px; align-items: center; }
+    input[type="text"] { flex: 1; padding: 12px; background: #2a3942; border: none; border-radius: 8px; color: white; outline: none; }
+    input[type="file"] { display: none; }
+    .attach-btn { background: #2a3942; color: #8696a0; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 18px; }
+    .attach-btn:hover { color: #e9edef; }
+    button.send-btn { padding: 12px 25px; background: #00a884; color: #111b21; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; }
     button.send-btn:hover { background: #029071; }
-
     img, video { max-width: 100%; border-radius: 6px; margin-top: 6px; }
 
-    .footer { text-align: center; font-size: 11px; color: #8696a0; padding: 10px; letter-spacing: 1px; }
-    #myNameDisplay { color: #38bdf8; font-weight: 600; }
+    .footer { position: fixed; bottom: 5px; right: 10px; font-size: 10px; color: #475569; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; display: none; }
+      .main-chat { width: 100%; }
+      .sidebar.active { display: flex; position: absolute; z-index: 10; height: 100%; }
+      .main-chat.hidden { display: none; }
+      .back-btn { display: block !important; cursor: pointer; font-size: 20px; margin-right: 15px; }
+    }
+    .back-btn { display: none; }
   </style>
 </head>
 <body>
-  <div class="navbar">
-    <h3>Welcome, <span id="myNameDisplay"></span></h3>
-    <button class="logout-btn" onclick="logout()">Logout</button>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h3>Chats</h3>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search or start new chat" onkeyup="filterChats()">
+    </div>
+    <div class="chat-list" id="chatList"></div>
   </div>
-  
-  <div class="chat-container">
-    <ul id="messages"></ul>
-    
-    <div class="input-area">
-      <div class="row">
-        <input type="text" id="toUser" placeholder="Recipient Username" onblur="loadChatHistory()" />
+
+  <div class="main-chat" id="mainChat">
+    <div class="chat-header">
+      <div style="display:flex; align-items:center;">
+        <span class="back-btn" onclick="toggleSidebar()">←</span>
+        <h3 id="chatWithName">Select a chat</h3>
       </div>
-      <div class="row">
-        <input type="text" id="msgInput" placeholder="Type a message..." />
-        <button class="send-btn" onclick="sendMessage()">Send</button>
-      </div>
-      <input type="file" id="fileInput" accept="image/*,video/*" />
+    </div>
+    <ul id="messages">
+      <div style="text-align:center; color:#8696a0; margin-top:20px;">Select a chat to start messaging</div>
+    </ul>
+    <div class="input-area" id="inputArea" style="display:none;">
+      <label for="fileInput" class="attach-btn">📎</label>
+      <input type="file" id="fileInput" accept="image/*,video/*" onchange="showFileName()" />
+      <input type="text" id="msgInput" placeholder="Type a message..." onkeypress="handleEnter(event)" />
+      <button class="send-btn" onclick="sendMessage()">Send</button>
     </div>
   </div>
 
@@ -125,16 +95,14 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    let socket, myUsername;
+    let socket, myUsername, currentChatUser = null;
 
     window.onload = () => {
       myUsername = localStorage.getItem('chatUser');
       if (!myUsername) return window.location.href = '/'; 
-      
-      document.getElementById('myNameDisplay').innerText = myUsername;
       socket = io({ auth: { username: myUsername } });
-      
       socket.on('private message', displayMessage);
+      loadRecentChats();
     }
 
     function logout() {
@@ -142,63 +110,89 @@
       window.location.href = '/';
     }
 
-    async function loadChatHistory() {
-      const to = document.getElementById('toUser').value.trim();
-      if (!to || to === myUsername) return;
-      
-      const msgContainer = document.getElementById('messages');
-      msgContainer.innerHTML = ''; 
+    async function loadRecentChats() {
+      try {
+        const res = await fetch(`/api/recent-chats/${myUsername}`);
+        const chats = await res.json();
+        const chatList = document.getElementById('chatList');
+        chatList.innerHTML = '';
+        if (chats.length === 0) {
+          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#8696a0; font-size:13px;">No recent chats. Search username to start.</div>`;
+        }
+        chats.forEach(chat => {
+          const div = document.createElement('div');
+          div.className = `chat-item ${currentChatUser === chat.username ? 'active' : ''}`;
+          div.onclick = () => openChat(chat.username);
+          div.innerHTML = `<div class="name">${chat.username}</div><div class="last-msg">${chat.lastMessage}</div>`;
+          chatList.appendChild(div);
+        });
+      } catch (err) { console.log(err); }
+    }
 
+    function filterChats() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const items = document.querySelectorAll('.chat-item');
+      items.forEach(item => {
+        const name = item.querySelector('.name').innerText.toLowerCase();
+        item.style.display = name.includes(query) ? 'flex' : 'none';
+      });
+    }
+
+    async function openChat(username) {
+      currentChatUser = username;
+      document.getElementById('chatWithName').innerText = username;
+      document.getElementById('inputArea').style.display = 'flex';
+      document.getElementById('messages').innerHTML = '';
+      if (window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.remove('active');
+        document.getElementById('mainChat').classList.remove('hidden');
+      }
+      document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+      loadChatHistory(username);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.add('active');
+      document.getElementById('mainChat').classList.add('hidden');
+    }
+
+    async function loadChatHistory(to) {
+      const msgContainer = document.getElementById('messages');
       try {
         const res = await fetch(`/api/chat/${myUsername}/${to}`);
         const messages = await res.json();
-        
         if (messages.length === 0) {
-          msgContainer.innerHTML = `<li style="text-align:center; color:#8696a0; border:none; background:none; align-self:center; font-size:12px;">No previous messages with ${to}</li>`;
+          msgContainer.innerHTML = `<div style="text-align:center; color:#8696a0; margin-top:20px;">No messages yet. Say hi!</div>`;
           return;
         }
-
         messages.forEach(msg => displayMessage(msg));
-      } catch (err) {
-        console.log("Error loading history", err);
-      }
+      } catch (err) { console.log("Error loading history", err); }
     }
 
     function displayMessage({ from, text, fileUrl, fileType, createdAt }) {
-      const li = document.createElement('li');
-      
-      // Logic: Agar message 'from' mere naam se hai, toh right side (my-msg) warna left side (their-msg)
-      if (from === myUsername) {
-        li.classList.add('my-msg');
-      } else {
-        li.classList.add('their-msg');
+      const msgContainer = document.getElementById('messages');
+      if(msgContainer.innerHTML.includes("Select a chat") || msgContainer.innerHTML.includes("No messages yet")) {
+        msgContainer.innerHTML = '';
       }
-
-      // Text HTML
+      const li = document.createElement('li');
+      if (from === myUsername) li.classList.add('my-msg');
+      else li.classList.add('their-msg');
       let html = `<div>${text || ''}</div>`;
-      
-      // Media HTML
       if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
       if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
-      
-      // Time HTML
       const timeStr = new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       html += `<span class="time">${timeStr}</span>`;
-      
       li.innerHTML = html;
-      const msgContainer = document.getElementById('messages');
       msgContainer.appendChild(li);
       msgContainer.scrollTop = msgContainer.scrollHeight;
+      loadRecentChats();
     }
 
     async function sendMessage() {
-      const to = document.getElementById('toUser').value.trim();
       const text = document.getElementById('msgInput').value.trim();
       const fileInput = document.getElementById('fileInput');
-      
-      if (!to) return alert("Please enter recipient username");
+      if (!currentChatUser) return alert("Select a chat first!");
       if (!text && fileInput.files.length === 0) return;
-
       let fileUrl = '', fileType = '';
       if (fileInput.files.length > 0) {
         const formData = new FormData();
@@ -208,12 +202,15 @@
         fileUrl = data.url;
         fileType = data.type;
       }
-
-      socket.emit('private message', { to, text, fileUrl, fileType });
-      
-      // Input clear
+      socket.emit('private message', { to: currentChatUser, text, fileUrl, fileType });
       document.getElementById('msgInput').value = '';
       fileInput.value = '';
+    }
+
+    function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
+    function showFileName() {
+      const file = document.getElementById('fileInput').files[0];
+      if(file) alert("File attached: " + file.name);
     }
   </script>
 </body>
