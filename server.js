@@ -19,7 +19,16 @@ const io = new Server(server, { cors: { origin: "*" } });
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/privatechat');
+// --- DATABASE CONNECTION WITH RECONNECT ---
+const MONGO_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/privatechat';
+mongoose.connect(MONGO_URI)
+  .then(() => console.log("✅ MongoDB Connected"))
+  .catch(err => console.error("❌ MongoDB Connection Error:", err));
+
+mongoose.connection.on('disconnected', () => {
+  console.log('⚠️ MongoDB Disconnected. Reconnecting...');
+  setTimeout(() => mongoose.connect(MONGO_URI), 5000);
+});
 
 // Cloudinary Setup
 cloudinary.config({
@@ -35,6 +44,7 @@ const upload = multer({ storage: storage });
 
 // Upload Route
 app.post('/upload', upload.single('file'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No file uploaded" });
   const fileUrl = req.file.path; 
   const type = req.file.mimetype.startsWith('image') ? 'image' : 'video';
   res.json({ url: fileUrl, type });
@@ -71,6 +81,7 @@ app.post('/api/login', async (req, res) => {
 app.post('/api/update-profile', upload.single('profilePic'), async (req, res) => {
   try {
     const { username } = req.body;
+    if (!req.file) return res.status(400).json({ error: "No image provided" });
     const picUrl = req.file.path;
     await User.updateOne({ username }, { profilePic: picUrl });
     io.emit('profile updated', { username, profilePic: picUrl });
@@ -82,6 +93,7 @@ app.post('/api/update-profile', upload.single('profilePic'), async (req, res) =>
 app.post('/api/status', upload.single('statusFile'), async (req, res) => {
   try {
     const { username } = req.body;
+    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
     const type = req.file.mimetype.startsWith('image') ? 'image' : 'video';
     const newStatus = await Status.create({ username, contentUrl: req.file.path, type });
     res.json({ success: true, status: newStatus });
@@ -180,7 +192,6 @@ io.on('connection', (socket) => {
   onlineUsers.set(socket.username, socket.id);
   io.emit('user status', { username: socket.username, status: 'online' });
 
-  // --- MESSAGING ---
   socket.on('private message', async ({ to, text, fileUrl, fileType }) => {
     const targetUser = to.trim(); 
     const isOnline = onlineUsers.has(targetUser);
@@ -201,7 +212,6 @@ io.on('connection', (socket) => {
     socket.emit('chat list update');
   });
 
-  // --- STATUSES ---
   socket.on('status seen', async ({ statusId, owner }) => {
     const status = await Status.findById(statusId);
     if (status && !status.viewers.includes(socket.username)) {
@@ -258,4 +268,4 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+server.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
