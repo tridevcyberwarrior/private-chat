@@ -74,9 +74,7 @@ app.post('/api/update-profile', upload.single('profilePic'), async (req, res) =>
     const picUrl = req.file.path;
     await User.updateOne({ username }, { profilePic: picUrl });
     
-    // Broadcast to everyone so chat lists update instantly
     io.emit('profile updated', { username, profilePic: picUrl });
-    
     res.json({ success: true, profilePic: picUrl });
   } catch (err) { res.status(500).json({ error: "Error updating profile" }); }
 });
@@ -91,18 +89,27 @@ app.post('/api/status', upload.single('statusFile'), async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error posting status" }); }
 });
 
+// GET Statuses (GROUPED)
 app.get('/api/status', async (req, res) => {
   try {
-    const statuses = await Status.find().sort({ createdAt: -1 });
+    const statuses = await Status.find().sort({ createdAt: 1 });
     const users = await User.find({}, 'username profilePic');
     const userMap = {};
     users.forEach(u => userMap[u.username] = u.profilePic);
 
-    const formattedStatuses = statuses.map(s => ({
-      ...s._doc,
-      profilePic: userMap[s.username] || ''
-    }));
-    res.json(formattedStatuses);
+    const groupedStatuses = {};
+    statuses.forEach(s => {
+      if (!groupedStatuses[s.username]) {
+        groupedStatuses[s.username] = {
+          username: s.username,
+          profilePic: userMap[s.username] || '',
+          items: []
+        };
+      }
+      groupedStatuses[s.username].items.push(s);
+    });
+
+    res.json(Object.values(groupedStatuses));
   } catch (err) { res.status(500).json({ error: "Error fetching status" }); }
 });
 
@@ -119,7 +126,6 @@ app.get('/api/chat/:user1/:user2', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error" }); }
 });
 
-// Rich Chat List API (with DP, time, preview, unread count)
 app.get('/api/recent-chats/:username', async (req, res) => {
   try {
     const username = req.params.username;
@@ -182,12 +188,10 @@ io.on('connection', (socket) => {
     const status = isOnline ? 'delivered' : 'sent';
     const msg = await Message.create({ from: socket.username, to: targetUser, text, fileUrl, fileType, status });
     
-    // Emit message
     io.to(targetUser).to(socket.username).emit('private message', {
       from: socket.username, to: targetUser, text: msg.text, fileUrl: msg.fileUrl, fileType: msg.fileType, createdAt: msg.createdAt, status: msg.status, _id: msg._id
     });
 
-    // Update chat list for receiver
     if (isOnline) io.to(targetUser).emit('chat list update');
     socket.emit('chat list update');
   });
@@ -198,7 +202,6 @@ io.on('connection', (socket) => {
     socket.emit('chat list update');
   });
 
-  // Status seen logic
   socket.on('status seen', async ({ statusId, owner }) => {
     const status = await Status.findById(statusId);
     if (status && !status.viewers.includes(socket.username)) {
