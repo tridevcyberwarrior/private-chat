@@ -5,7 +5,8 @@ const messageSchema = new mongoose.Schema({
   to: { type: String, required: true },
   text: { type: String, default: '' },
   fileUrl: { type: String, default: '' },
-  fileType: { type: String, default: '' }, // 'image' ya 'video'
+  fileType: { type: String, default: '' },
+  status: { type: String, enum: ['sent', 'delivered', 'seen'], default: 'sent' }, // NAYA: Ticks ke liye
   createdAt: { type: Date, default: Date.now }
 });
 
