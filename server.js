@@ -67,12 +67,16 @@ app.post('/api/login', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Server error" }); }
 });
 
-// Profile Pic Update API
+// Profile Pic Update API (Real-time broadcast)
 app.post('/api/update-profile', upload.single('profilePic'), async (req, res) => {
   try {
     const { username } = req.body;
     const picUrl = req.file.path;
     await User.updateOne({ username }, { profilePic: picUrl });
+    
+    // Broadcast to everyone so chat lists update instantly
+    io.emit('profile updated', { username, profilePic: picUrl });
+    
     res.json({ success: true, profilePic: picUrl });
   } catch (err) { res.status(500).json({ error: "Error updating profile" }); }
 });
@@ -90,7 +94,6 @@ app.post('/api/status', upload.single('statusFile'), async (req, res) => {
 app.get('/api/status', async (req, res) => {
   try {
     const statuses = await Status.find().sort({ createdAt: -1 });
-    // User profiles bhi fetch karo taaki DP dikhe
     const users = await User.find({}, 'username profilePic');
     const userMap = {};
     users.forEach(u => userMap[u.username] = u.profilePic);
@@ -103,7 +106,7 @@ app.get('/api/status', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error fetching status" }); }
 });
 
-// Messages APIs (Same as before)
+// Messages APIs
 app.get('/api/chat/:user1/:user2', async (req, res) => {
   try {
     const { user1, user2 } = req.params;
@@ -116,6 +119,7 @@ app.get('/api/chat/:user1/:user2', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error" }); }
 });
 
+// Rich Chat List API (with DP, time, preview, unread count)
 app.get('/api/recent-chats/:username', async (req, res) => {
   try {
     const username = req.params.username;
@@ -125,10 +129,26 @@ app.get('/api/recent-chats/:username', async (req, res) => {
       if (msg.from !== username) chatPartners.add(msg.from);
       if (msg.to !== username) chatPartners.add(msg.to);
     });
+
+    const users = await User.find({ username: { $in: Array.from(chatPartners) } }, 'username profilePic');
+    const userMap = {};
+    users.forEach(u => userMap[u.username] = u.profilePic);
+
     const recentChats = Array.from(chatPartners).map(partner => {
       const lastMsg = messages.find(m => (m.from === username && m.to === partner) || (m.from === partner && m.to === username));
       const unreadCount = messages.filter(m => m.from === partner && m.to === username && m.status !== 'seen').length;
-      return { username: partner, lastMessage: lastMsg.text || (lastMsg.fileType ? '📷 Media' : ''), time: lastMsg.createdAt, unreadCount };
+      
+      let preview = lastMsg.text;
+      if (!preview && lastMsg.fileType === 'image') preview = '📷 Photo';
+      if (!preview && lastMsg.fileType === 'video') preview = '🎥 Video';
+
+      return { 
+        username: partner, 
+        lastMessage: preview || '', 
+        time: lastMsg.createdAt, 
+        unreadCount,
+        profilePic: userMap[partner] || ''
+      };
     });
     res.json(recentChats);
   } catch (err) { res.status(500).json({ error: "Error" }); }
@@ -139,7 +159,7 @@ app.get('/api/search-users/:query', async (req, res) => {
     const searchQuery = req.params.query.trim();
     if (!searchQuery) return res.json([]);
     const users = await User.find({ username: { $regex: searchQuery, $options: 'i' } }).limit(10);
-    res.json(users.map(u => ({ username: u.username })));
+    res.json(users.map(u => ({ username: u.username, profilePic: u.profilePic })));
   } catch (err) { res.status(500).json({ error: "Error" }); }
 });
 
@@ -161,14 +181,33 @@ io.on('connection', (socket) => {
     const isOnline = onlineUsers.has(targetUser);
     const status = isOnline ? 'delivered' : 'sent';
     const msg = await Message.create({ from: socket.username, to: targetUser, text, fileUrl, fileType, status });
+    
+    // Emit message
     io.to(targetUser).to(socket.username).emit('private message', {
       from: socket.username, to: targetUser, text: msg.text, fileUrl: msg.fileUrl, fileType: msg.fileType, createdAt: msg.createdAt, status: msg.status, _id: msg._id
     });
+
+    // Update chat list for receiver
+    if (isOnline) io.to(targetUser).emit('chat list update');
+    socket.emit('chat list update');
   });
 
   socket.on('mark seen', async ({ from }) => {
     await Message.updateMany({ from: from, to: socket.username, status: { $ne: 'seen' } }, { $set: { status: 'seen' } });
     io.to(from).emit('messages seen', { by: socket.username });
+    socket.emit('chat list update');
+  });
+
+  // Status seen logic
+  socket.on('status seen', async ({ statusId, owner }) => {
+    const status = await Status.findById(statusId);
+    if (status && !status.viewers.includes(socket.username)) {
+      status.viewers.push(socket.username);
+      await status.save();
+      if (onlineUsers.has(owner)) {
+        io.to(onlineUsers.get(owner)).emit('status viewed', { statusId, viewer: socket.username });
+      }
+    }
   });
 
   socket.on('disconnect', () => {
