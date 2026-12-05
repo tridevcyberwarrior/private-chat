@@ -10,35 +10,19 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Outfit', sans-serif; background: #050505; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
 
-    /* --- SIDEBAR --- */
     .sidebar { width: 360px; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; position: relative; }
-    
     .sidebar-header { padding: 20px; background: #0a0a0a; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .sidebar-header h3 { color: #38bdf8; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
-    
     .welcome-text { padding: 10px 20px 0; font-size: 13px; color: #888; letter-spacing: 0.5px; }
     .welcome-text span { color: #fff; font-weight: 600; font-size: 15px; }
 
     .search-box { padding: 15px; position: relative; }
-    .search-box input { 
-      width: 100%; padding: 12px 20px; background: rgba(255,255,255,0.03); 
-      border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; 
-      color: white; outline: none; transition: 0.3s; font-family: 'Outfit';
-    }
+    .search-box input { width: 100%; padding: 12px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; color: white; outline: none; transition: 0.3s; font-family: 'Outfit'; }
     .search-box input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.2); }
 
-    /* Search Results Dropdown */
-    .search-results {
-      position: absolute; top: 60px; left: 15px; right: 15px;
-      background: #151515; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      max-height: 250px; overflow-y: auto; z-index: 50; display: none;
-    }
+    .search-results { position: absolute; top: 60px; left: 15px; right: 15px; background: #151515; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-height: 250px; overflow-y: auto; z-index: 50; display: none; }
     .search-results.active { display: block; }
-    .search-result-item {
-      padding: 12px 20px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05);
-      display: flex; align-items: center; gap: 10px; font-size: 14px; color: #fff;
-    }
+    .search-result-item { padding: 12px 20px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 10px; font-size: 14px; color: #fff; }
     .search-result-item:hover { background: rgba(56,189,248,0.1); }
     .search-result-item::before { content: '👤'; font-size: 16px; }
 
@@ -51,73 +35,51 @@
     .chat-item .name { font-weight: 500; font-size: 16px; color: #fff; margin-bottom: 4px; }
     .chat-item .last-msg { font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     
-    .unread-dot { width: 8px; height: 8px; background: #38bdf8; border-radius: 50%; position: absolute; right: 15px; top: 20px; display: none; box-shadow: 0 0 10px #38bdf8; }
-    .chat-item.has-unread .unread-dot { display: block; }
+    /* Unread Badge */
+    .unread-badge { background: #00a884; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 10px; position: absolute; right: 15px; top: 20px; display: none; }
+    .chat-item.has-unread .unread-badge { display: block; }
 
-    .logout-btn { 
-      background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); 
-      padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; font-weight: 600; font-family: 'Outfit';
-    }
-    .logout-btn:hover { background: #ef4444; color: #fff; box-shadow: 0 0 15px rgba(239,68,68,0.4); }
+    .logout-btn { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; font-weight: 600; font-family: 'Outfit'; }
+    .logout-btn:hover { background: #ef4444; color: #fff; }
 
-    /* --- MAIN CHAT --- */
     .main-chat { flex: 1; display: flex; flex-direction: column; background: #0a0a0a; position: relative;}
     .chat-header { padding: 20px; background: #0a0a0a; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px); }
     .chat-header h3 { font-size: 18px; font-weight: 500; color: #fff; display: flex; align-items: center; gap: 10px; }
-    .chat-header h3::before { content: ''; width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #10b981; }
+    
+    /* Status Dot */
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #666; display: inline-block; transition: 0.3s; }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 10px #10b981; }
 
-    #messages {
-      flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;
-      background: radial-gradient(circle at center, #111 0%, #050505 100%);
-    }
+    #messages { flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background: radial-gradient(circle at center, #111 0%, #050505 100%); }
     #messages::-webkit-scrollbar { width: 5px; }
     #messages::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
 
-    #messages li { 
-      max-width: 75%; padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 1.5; 
-      position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-    }
+    #messages li { max-width: 75%; padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 1.5; position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
     @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
 
     #messages li.my-msg { align-self: flex-end; background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #fff; border-bottom-right-radius: 4px; }
     #messages li.their-msg { align-self: flex-start; background: #1a1a1a; color: #e2e8f0; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
     
-    .time { display: block; font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 6px; text-align: right; }
+    .time { display: inline-block; font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 6px; margin-right: 5px; float: right; }
     #messages li.my-msg .time { color: rgba(0,0,0,0.5); }
 
-    /* --- INPUT AREA --- */
+    /* Ticks */
+    .ticks { display: inline-block; font-size: 12px; margin-left: 5px; float: right; margin-top: 5px;}
+    .tick-sent { color: rgba(255,255,255,0.5); }
+    .tick-delivered { color: rgba(255,255,255,0.9); }
+    .tick-seen { color: #38bdf8; } /* Blue tick */
+
     .input-area { background: #0a0a0a; padding: 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); }
-    input[type="text"] { 
-      flex: 1; padding: 16px 20px; background: #151515; border: 1px solid rgba(255,255,255,0.1); 
-      border-radius: 30px; color: white; outline: none; font-size: 15px; transition: 0.3s; font-family: 'Outfit';
-    }
+    input[type="text"] { flex: 1; padding: 16px 20px; background: #151515; border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: white; outline: none; font-size: 15px; transition: 0.3s; font-family: 'Outfit'; }
     input[type="text"]:focus { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.1); }
     
     input[type="file"] { display: none; }
     .attach-btn { background: #151515; color: #888; padding: 15px; border-radius: 50%; cursor: pointer; font-size: 18px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
     .attach-btn:hover { color: #38bdf8; border-color: #38bdf8; }
-    
-    button.send-btn { 
-      padding: 15px 25px; background: #38bdf8; color: #000; border: none; border-radius: 30px; 
-      font-weight: 700; cursor: pointer; transition: 0.3s; font-family: 'Outfit';
-      box-shadow: 0 5px 15px rgba(56,189,248,0.3);
-    }
+    button.send-btn { padding: 15px 25px; background: #38bdf8; color: #000; border: none; border-radius: 30px; font-weight: 700; cursor: pointer; transition: 0.3s; font-family: 'Outfit'; box-shadow: 0 5px 15px rgba(56,189,248,0.3); }
     button.send-btn:hover { background: #fff; transform: translateY(-2px); }
 
     img, video { max-width: 100%; border-radius: 12px; margin-top: 10px; }
-
-    .toast-notification {
-      position: absolute; top: 80px; right: 20px; left: 20px; background: rgba(20,20,20,0.95); border-left: 4px solid #38bdf8;
-      padding: 15px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-      color: #fff; z-index: 100; animation: slideIn 0.3s ease-out; cursor: pointer;
-      display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(10px);
-    }
-    .toast-notification strong { color: #38bdf8; font-size: 15px; }
-    .toast-notification span { font-size: 13px; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @keyframes slideIn { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    @keyframes fadeOut { to { opacity: 0; } }
-
     .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 15px; color: #38bdf8; }
 
     @media (max-width: 768px) {
@@ -126,8 +88,6 @@
       .main-chat.open { transform: translateX(0); }
       .back-btn { display: block; }
       .input-area { padding: 15px; }
-      input[type="text"] { padding: 14px; }
-      button.send-btn { padding: 14px 20px; }
     }
   </style>
 </head>
@@ -137,14 +97,11 @@
       <h3>Messages</h3>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
-    
     <div class="welcome-text">Welcome, <span id="welcomeName"></span> 👋</div>
-
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Search users..." autocomplete="off" oninput="debounceSearch()" onblur="hideSearchResults()">
       <div class="search-results" id="searchResults"></div>
     </div>
-    
     <div class="chat-list" id="chatList"></div>
   </div>
 
@@ -152,8 +109,11 @@
     <div class="chat-header">
       <div style="display:flex; align-items:center;">
         <span class="back-btn" onclick="closeChatMobile()">←</span>
-        <h3 id="chatWithName">Select a chat</h3>
+        <div style="display:flex; flex-direction:column;">
+          <h3 id="chatWithName">Select a chat</h3>
+        </div>
       </div>
+      <div class="status-dot" id="userStatusDot"></div>
     </div>
     
     <ul id="messages">
@@ -173,18 +133,48 @@
     let socket, myUsername, currentChatUser = null;
     const unreadMessages = {}; 
     let searchTimeout;
-
-    const notifSound = new Audio("data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAA8AAABk");
+    const onlineUsers = new Set();
 
     window.onload = () => {
       myUsername = localStorage.getItem('chatUser');
       if (!myUsername) return window.location.href = '/'; 
-      
       document.getElementById('welcomeName').innerText = myUsername;
 
       socket = io({ auth: { username: myUsername } });
-      socket.on('private message', (msg) => handleIncomingMessage(msg));
+      
+      socket.on('private message', (msg) => {
+        if (currentChatUser === msg.from || msg.from === myUsername) {
+          displayMessage(msg);
+          if (currentChatUser === msg.from) {
+             socket.emit('mark seen', { from: msg.from }); // Seen mark karo agar chat khuli hai
+          }
+        } else {
+          unreadMessages[msg.from] = true;
+          loadRecentChats(); 
+        }
+      });
+
+      socket.on('messages seen', ({ by }) => {
+        document.querySelectorAll(`.my-msg`).forEach(el => {
+          const tick = el.querySelector('.ticks');
+          if(tick) { tick.className = 'ticks tick-seen'; tick.innerHTML = '✓✓'; }
+        });
+      });
+
+      socket.on('user status', ({ username, status }) => {
+        if (status === 'online') onlineUsers.add(username);
+        else onlineUsers.delete(username);
+        
+        if (currentChatUser === username) updateStatusDot();
+      });
+
       loadRecentChats();
+    }
+
+    function updateStatusDot() {
+      const dot = document.getElementById('userStatusDot');
+      if (onlineUsers.has(currentChatUser)) dot.classList.add('online');
+      else dot.classList.remove('online');
     }
 
     function logout() {
@@ -192,34 +182,26 @@
       window.location.href = '/';
     }
 
-    // --- SEARCH LOGIC ---
     function debounceSearch() {
       clearTimeout(searchTimeout);
       const query = document.getElementById('searchInput').value.trim();
       const resultsBox = document.getElementById('searchResults');
-
-      if (query.length < 1) {
-        resultsBox.classList.remove('active');
-        return;
-      }
+      if (query.length < 1) { resultsBox.classList.remove('active'); return; }
 
       searchTimeout = setTimeout(async () => {
         try {
           const res = await fetch(`/api/search-users/${query}`);
           const users = await res.json();
-          
           resultsBox.innerHTML = '';
-          if (users.length === 0) {
-            resultsBox.innerHTML = `<div class="search-result-item" style="cursor:default; color:#666;">No users found</div>`;
-          } else {
+          if (users.length === 0) resultsBox.innerHTML = `<div class="search-result-item" style="cursor:default; color:#666;">No users found</div>`;
+          else {
             users.forEach(user => {
               if (user.username === myUsername) return; 
               const div = document.createElement('div');
               div.className = 'search-result-item';
               div.innerText = user.username;
               div.onmousedown = (e) => { 
-                e.preventDefault(); 
-                openChat(user.username);
+                e.preventDefault(); openChat(user.username);
                 resultsBox.classList.remove('active');
                 document.getElementById('searchInput').value = '';
               };
@@ -227,42 +209,11 @@
             });
           }
           resultsBox.classList.add('active');
-        } catch (err) { 
-          console.error("Search error:", err);
-        }
+        } catch (err) { console.error(err); }
       }, 300);
     }
 
-    function hideSearchResults() {
-      setTimeout(() => {
-        document.getElementById('searchResults').classList.remove('active');
-      }, 200);
-    }
-
-    // --- CHAT LOGIC ---
-    function handleIncomingMessage(msg) {
-      if (currentChatUser === msg.from || msg.from === myUsername) {
-        displayMessage(msg);
-      } else {
-        showNotification(msg.from, msg.text || '📷 Media');
-        unreadMessages[msg.from] = true;
-        loadRecentChats(); 
-      }
-    }
-
-    function showNotification(from, text) {
-      notifSound.play().catch(e => console.log("Audio block", e));
-      const toast = document.createElement('div');
-      toast.className = 'toast-notification';
-      toast.innerHTML = `<strong>New Message from ${from}</strong><span>${text}</span>`;
-      toast.onclick = () => { openChat(from); toast.remove(); };
-      document.getElementById('mainChat').appendChild(toast);
-
-      setTimeout(() => { 
-        toast.style.animation = 'fadeOut 0.3s forwards';
-        setTimeout(() => toast.remove(), 300);
-      }, 4000);
-    }
+    function hideSearchResults() { setTimeout(() => document.getElementById('searchResults').classList.remove('active'), 200); }
 
     async function loadRecentChats() {
       try {
@@ -272,17 +223,17 @@
         chatList.innerHTML = '';
         
         if (chats.length === 0) {
-          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#666; font-size:13px;">No recent chats. Search username above to start.</div>`;
+          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#666; font-size:13px;">No recent chats.</div>`;
         }
         
         chats.forEach(chat => {
           const div = document.createElement('div');
-          div.className = `chat-item ${currentChatUser === chat.username ? 'active' : ''} ${unreadMessages[chat.username] ? 'has-unread' : ''}`;
+          div.className = `chat-item ${currentChatUser === chat.username ? 'active' : ''} ${chat.unreadCount > 0 ? 'has-unread' : ''}`;
           div.onclick = () => openChat(chat.username);
           div.innerHTML = `
             <div class="name">${chat.username}</div>
             <div class="last-msg">${chat.lastMessage}</div>
-            <div class="unread-dot"></div>
+            <div class="unread-badge">${chat.unreadCount}</div>
           `;
           chatList.appendChild(div);
         });
@@ -297,8 +248,11 @@
       document.getElementById('messages').innerHTML = '';
       document.getElementById('mainChat').classList.add('open');
       
+      updateStatusDot();
       loadChatHistory(username);
       loadRecentChats(); 
+      
+      socket.emit('mark seen', { from: username });
     }
 
     function closeChatMobile() {
@@ -319,22 +273,28 @@
       } catch (err) { console.log("Error loading history", err); }
     }
 
-    function displayMessage({ from, text, fileUrl, fileType, createdAt }) {
+    function displayMessage({ from, text, fileUrl, fileType, createdAt, status }) {
       const msgContainer = document.getElementById('messages');
-      if(msgContainer.innerHTML.includes("Select a chat") || msgContainer.innerHTML.includes("No messages yet")) {
-        msgContainer.innerHTML = '';
-      }
+      if(msgContainer.innerHTML.includes("Select a chat") || msgContainer.innerHTML.includes("No messages yet")) msgContainer.innerHTML = '';
       
       const li = document.createElement('li');
-      if (from === myUsername) li.classList.add('my-msg');
-      else li.classList.add('their-msg');
+      let tickHtml = '';
+      
+      if (from === myUsername) {
+        li.classList.add('my-msg');
+        if(status === 'seen') tickHtml = `<span class="ticks tick-seen">✓✓</span>`;
+        else if(status === 'delivered') tickHtml = `<span class="ticks tick-delivered">✓✓</span>`;
+        else tickHtml = `<span class="ticks tick-sent">✓</span>`;
+      } else {
+        li.classList.add('their-msg');
+      }
       
       let html = `<div>${text || ''}</div>`;
       if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
       if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
       
       const timeStr = new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      html += `<span class="time">${timeStr}</span>`;
+      html += `<span class="time">${timeStr}</span> ${tickHtml}`;
       
       li.innerHTML = html;
       msgContainer.appendChild(li);
@@ -353,8 +313,7 @@
         formData.append('file', fileInput.files[0]);
         const res = await fetch('/upload', { method: 'POST', body: formData });
         const data = await res.json();
-        fileUrl = data.url;
-        fileType = data.type;
+        fileUrl = data.url; fileType = data.type;
       }
 
       socket.emit('private message', { to: currentChatUser, text, fileUrl, fileType });
