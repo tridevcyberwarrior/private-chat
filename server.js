@@ -67,13 +67,12 @@ app.post('/api/login', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Server error" }); }
 });
 
-// Profile Pic Update API (Real-time broadcast)
+// Profile Pic Update API
 app.post('/api/update-profile', upload.single('profilePic'), async (req, res) => {
   try {
     const { username } = req.body;
     const picUrl = req.file.path;
     await User.updateOne({ username }, { profilePic: picUrl });
-    
     io.emit('profile updated', { username, profilePic: picUrl });
     res.json({ success: true, profilePic: picUrl });
   } catch (err) { res.status(500).json({ error: "Error updating profile" }); }
@@ -89,7 +88,6 @@ app.post('/api/status', upload.single('statusFile'), async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error posting status" }); }
 });
 
-// GET Statuses (GROUPED)
 app.get('/api/status', async (req, res) => {
   try {
     const statuses = await Status.find().sort({ createdAt: 1 });
@@ -113,7 +111,7 @@ app.get('/api/status', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error fetching status" }); }
 });
 
-// Messages APIs
+// Messages API
 app.get('/api/chat/:user1/:user2', async (req, res) => {
   try {
     const { user1, user2 } = req.params;
@@ -182,6 +180,7 @@ io.on('connection', (socket) => {
   onlineUsers.set(socket.username, socket.id);
   io.emit('user status', { username: socket.username, status: 'online' });
 
+  // --- MESSAGING ---
   socket.on('private message', async ({ to, text, fileUrl, fileType }) => {
     const targetUser = to.trim(); 
     const isOnline = onlineUsers.has(targetUser);
@@ -202,6 +201,7 @@ io.on('connection', (socket) => {
     socket.emit('chat list update');
   });
 
+  // --- STATUSES ---
   socket.on('status seen', async ({ statusId, owner }) => {
     const status = await Status.findById(statusId);
     if (status && !status.viewers.includes(socket.username)) {
@@ -210,6 +210,44 @@ io.on('connection', (socket) => {
       if (onlineUsers.has(owner)) {
         io.to(onlineUsers.get(owner)).emit('status viewed', { statusId, viewer: socket.username });
       }
+    }
+  });
+
+  // --- WEBRTC SIGNALING (VOICE CALL) ---
+  socket.on('call-user', ({ to, offer, fromName }) => {
+    const targetSocket = onlineUsers.get(to);
+    if (targetSocket) {
+      io.to(targetSocket).emit('incoming-call', { from: socket.username, fromName, offer });
+    } else {
+      socket.emit('call-failed', { message: 'User is offline' });
+    }
+  });
+
+  socket.on('answer-call', ({ to, answer }) => {
+    const targetSocket = onlineUsers.get(to);
+    if (targetSocket) {
+      io.to(targetSocket).emit('call-answered', { answer });
+    }
+  });
+
+  socket.on('ice-candidate', ({ to, candidate }) => {
+    const targetSocket = onlineUsers.get(to);
+    if (targetSocket) {
+      io.to(targetSocket).emit('ice-candidate', { candidate });
+    }
+  });
+
+  socket.on('reject-call', ({ to }) => {
+    const targetSocket = onlineUsers.get(to);
+    if (targetSocket) {
+      io.to(targetSocket).emit('call-rejected');
+    }
+  });
+
+  socket.on('end-call', ({ to }) => {
+    const targetSocket = onlineUsers.get(to);
+    if (targetSocket) {
+      io.to(targetSocket).emit('call-ended');
     }
   });
 
