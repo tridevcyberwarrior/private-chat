@@ -3,122 +3,230 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TridevChat</title>
+  <title>TridevChat | Premium Messenger</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Outfit', sans-serif; background: #050505; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: #0e1621; /* Telegram Dark Base */
+      color: #ffffff; 
+      height: 100vh; 
+      display: flex; 
+      overflow: hidden; 
+    }
 
-    /* SIDEBAR */
-    .sidebar { width: 360px; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; }
-    .sidebar-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .sidebar-header h3 { color: #38bdf8; font-size: 20px; font-weight: 700; }
-    
-    /* NAYA: Profile Section */
-    .profile-section { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .my-dp { width: 50px; height: 50px; border-radius: 50%; background: #1e293b; object-fit: cover; border: 2px solid #38bdf8; }
-    .profile-info h4 { font-size: 16px; font-weight: 600; color: #fff; }
-    .profile-info p { font-size: 12px; color: #888; }
-    .upload-dp-btn { background: none; border: none; color: #38bdf8; font-size: 12px; cursor: pointer; margin-top: 4px; text-decoration: underline; }
+    /* --- SCROLLBAR --- */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
-    .search-box { padding: 15px; }
-    .search-box input { width: 100%; padding: 12px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; color: white; outline: none; }
+    /* --- SIDEBAR --- */
+    .sidebar { 
+      width: 380px; background: #17212b; border-right: 1px solid rgba(255,255,255,0.05); 
+      display: flex; flex-direction: column; position: relative; z-index: 10;
+    }
     
-    .chat-list { flex: 1; overflow-y: auto; padding: 10px; }
-    .chat-item { padding: 15px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px; margin-bottom: 5px; }
-    .chat-item:hover, .chat-item.active { background: rgba(255,255,255,0.05); }
-    .chat-item .name { font-weight: 500; font-size: 16px; color: #fff; }
-    .chat-item .last-msg { font-size: 13px; color: #666; }
-    .unread-badge { background: #00a884; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 10px; position: absolute; right: 15px; top: 20px; display: none; }
-    .chat-item.has-unread .unread-badge { display: block; }
-    .logout-btn { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+    .sidebar-header { 
+      padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; 
+      border-bottom: 1px solid rgba(255,255,255,0.05); 
+    }
     
-    /* NAYA: Status Bar (Stories) */
-    .status-bar { display: flex; gap: 15px; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); overflow-x: auto; }
+    .profile-section { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .my-dp { 
+      width: 45px; height: 45px; border-radius: 50%; background: #2b394a; 
+      object-fit: cover; border: 2px solid #2AABEE; 
+    }
+    .profile-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+    .profile-info p { font-size: 12px; color: #7f91a4; }
+    .upload-dp-btn { background: none; border: none; color: #2AABEE; font-size: 11px; cursor: pointer; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 10px; }
+    .icon-btn { 
+      background: transparent; border: none; color: #7f91a4; font-size: 18px; 
+      cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { color: #2AABEE; }
+
+    /* SEARCH BAR */
+    .search-box { padding: 10px 15px; }
+    .search-box input { 
+      width: 100%; padding: 12px 15px; background: #242f3d; border: none; 
+      border-radius: 10px; color: white; outline: none; transition: 0.3s; font-family: 'Inter';
+    }
+    .search-box input::placeholder { color: #7f91a4; }
+    .search-box input:focus { background: #2b394a; box-shadow: 0 0 0 1px #2AABEE; }
+
+    .search-results { 
+      position: absolute; top: 130px; left: 15px; right: 15px; background: #242f3d; 
+      border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
+      max-height: 250px; overflow-y: auto; z-index: 50; display: none; 
+    }
+    .search-results.active { display: block; }
+    .search-result-item { padding: 12px 15px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+    .search-result-item:hover { background: #2b394a; }
+
+    /* STATUS BAR */
+    .status-bar { display: flex; gap: 12px; padding: 10px 15px; border-bottom: 1px solid rgba(255,255,255,0.05); overflow-x: auto; }
     .status-bar::-webkit-scrollbar { display: none; }
-    .status-circle { width: 60px; height: 60px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, #38bdf8, #ec4899); cursor: pointer; position: relative; flex-shrink: 0; }
-    .status-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #0a0a0a; }
-    .status-add { display: flex; justify-content: center; align-items: center; background: #1e293b; width: 100%; height: 100%; border-radius: 50%; font-size: 24px; color: #38bdf8; border: 2px solid #0a0a0a; }
+    .status-circle { width: 55px; height: 55px; border-radius: 50%; padding: 2px; background: linear-gradient(45deg, #2AABEE, #ec4899); cursor: pointer; position: relative; flex-shrink: 0; }
+    .status-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #17212b; }
+    .status-add { display: flex; justify-content: center; align-items: center; background: #242f3d; width: 100%; height: 100%; border-radius: 50%; font-size: 22px; color: #2AABEE; border: 2px solid #17212b; }
     .status-circle p { position: absolute; bottom: -18px; width: 100%; text-align: center; font-size: 11px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* MAIN CHAT */
-    .main-chat { flex: 1; display: flex; flex-direction: column; background: #0a0a0a; }
-    .chat-header { padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 15px; }
-    .header-avatar { width: 42px; height: 42px; border-radius: 50%; background: #38bdf8; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #000; object-fit: cover; }
-    .chat-header-info h3 { font-size: 17px; font-weight: 600; color: #fff; }
-    .status-container { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
-    .status-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
-    .status-text { color: #888; }
-    .status-text.online { color: #38bdf8; }
+    /* CHAT LIST */
+    .chat-list { flex: 1; overflow-y: auto; }
+    .chat-item { padding: 12px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; }
+    .chat-item:hover, .chat-item.active { background: #202b36; }
+    .chat-item .name { font-weight: 600; font-size: 15px; color: #fff; margin-bottom: 2px; }
+    .chat-item .last-msg { font-size: 13px; color: #7f91a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unread-badge { background: #2AABEE; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; position: absolute; right: 15px; top: 20px; display: none; }
+    .chat-item.has-unread .unread-badge { display: block; }
 
-    #messages { flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    #messages li { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 15px; display: flex; flex-direction: column; }
-    #messages li.my-msg { align-self: flex-end; background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #fff; border-bottom-right-radius: 4px; }
-    #messages li.their-msg { align-self: flex-start; background: #1a1a1a; color: #e2e8f0; border-bottom-left-radius: 4px; }
+    /* --- MAIN CHAT --- */
+    .main-chat { flex: 1; display: flex; flex-direction: column; background: #0e1621; position: relative; }
+    
+    /* Telegram Background Pattern */
+    .chat-bg {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+      background-image: url('https://web.telegram.org/a/chat-bg-pattern-light.ee148af169a6d4f47a83.png');
+      background-size: 400px; opacity: 0.3; pointer-events: none;
+    }
+
+    .chat-header { 
+      padding: 15px 20px; background: #17212b; display: flex; align-items: center; gap: 15px; 
+      border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 1; position: relative;
+    }
+    
+    .chat-header-info h3 { font-size: 16px; font-weight: 600; color: #fff; }
+    .status-container { display: flex; align-items: center; gap: 5px; font-size: 13px; color: #7f91a4; margin-top: 2px;}
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #7f91a4; transition: 0.3s; }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-text.online { color: #2AABEE; }
+
+    #messages { 
+      flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      z-index: 1; position: relative;
+    }
+
+    /* TELEGRAM BUBBLES */
+    #messages li { 
+      max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; 
+      position: relative; animation: popIn 0.2s ease-out; display: flex; flex-direction: column;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+    #messages li.my-msg { align-self: flex-end; background: #2b5278; color: #fff; border-bottom-right-radius: 4px; }
+    #messages li.their-msg { align-self: flex-start; background: #182533; color: #fff; border-bottom-left-radius: 4px; }
+    
     .msg-text { word-wrap: break-word; margin-bottom: 4px; }
     .msg-media { max-width: 100%; border-radius: 8px; margin-bottom: 4px; }
-    .msg-footer { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 2px; }
-    .time { font-size: 10px; color: rgba(255,255,255,0.6); }
-    .ticks { display: flex; align-items: center; font-size: 12px; font-weight: bold; }
-    .tick-sent { color: rgba(255,255,255,0.6); }
-    .tick-delivered { color: #fff; }
-    .tick-seen { color: #0f172a; }
 
-    .input-area { padding: 15px 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); }
-    input[type="text"] { flex: 1; padding: 14px 20px; background: #151515; border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: white; outline: none; }
-    .attach-btn { color: #888; font-size: 24px; cursor: pointer; }
-    button.send-btn { padding: 14px 20px; background: #38bdf8; color: #000; border: none; border-radius: 30px; font-weight: 700; cursor: pointer; }
+    .msg-footer { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 2px; }
+    .time { font-size: 11px; color: #7f91a4; }
+    #messages li.my-msg .time { color: #a0b4c7; }
+
+    .ticks { display: flex; align-items: center; font-size: 12px; font-weight: bold; }
+    .tick-sent { color: #7f91a4; }
+    .tick-delivered { color: #7f91a4; }
+    .tick-seen { color: #2AABEE; }
+
+    /* INPUT AREA */
+    .input-area { 
+      padding: 15px 20px; background: #17212b; display: flex; gap: 15px; align-items: center; 
+      z-index: 1; position: relative; border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    input[type="text"] { 
+      flex: 1; padding: 14px 20px; background: #242f3d; border: none; 
+      border-radius: 20px; color: white; outline: none; font-size: 15px; font-family: 'Inter';
+    }
+    .attach-btn { color: #7f91a4; font-size: 24px; cursor: pointer; transition: 0.2s; }
+    .attach-btn:hover { color: #2AABEE; }
+    button.send-btn { 
+      background: #2AABEE; color: #fff; border: none; width: 45px; height: 45px; border-radius: 50%; 
+      display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-size: 20px;
+    }
+    button.send-btn:hover { background: #229ED9; transform: scale(1.05); }
+
+    .back-btn { display: none; cursor: pointer; font-size: 24px; color: #7f91a4; }
+
+    /* --- MODALS (STATUS & GUIDE) --- */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+      display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px);
+    }
+    .modal-overlay.active { display: flex; }
     
-    /* STATUS VIEWER MODAL */
-    .status-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; flex-direction: column; }
-    .status-modal.active { display: flex; }
-    .status-modal img, .status-modal video { max-width: 90%; max-height: 80%; border-radius: 12px; }
-    .close-status { position: absolute; top: 20px; right: 20px; color: #fff; font-size: 30px; cursor: pointer; }
+    .modal-content {
+      background: #17212b; padding: 30px; border-radius: 16px; width: 90%; max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+      position: relative; animation: popIn 0.3s ease-out;
+    }
+
+    .modal-close { position: absolute; top: 15px; right: 15px; cursor: pointer; font-size: 24px; color: #7f91a4; }
     
-    /* Hide file inputs */
-    #dpInput, #statusInput, #fileInput { display: none; }
+    /* Status Viewer */
+    #statusContent img, #statusContent video { max-width: 100%; border-radius: 8px; }
+
+    /* GUIDE MODAL */
+    .guide-title { color: #2AABEE; font-size: 20px; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+    .guide-step { margin-bottom: 15px; font-size: 14px; line-height: 1.5; color: #e2e8f0; }
+    .guide-step strong { color: #fff; }
+    .guide-step span { color: #2AABEE; font-weight: bold; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; position: absolute; height: 100%; z-index: 20; }
+      .main-chat { width: 100%; position: absolute; height: 100%; z-index: 30; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+      .main-chat.open { transform: translateX(0); }
+      .back-btn { display: block; }
+      .profile-section .upload-dp-btn { display: none; } /* Mobile pe text hide */
+    }
   </style>
 </head>
 <body>
-  <div class="sidebar">
-    <div class="sidebar-header">
-      <h3>Messages</h3>
-      <button class="logout-btn" onclick="logout()">Logout</button>
-    </div>
 
-    <!-- NAYA: Profile Section -->
-    <div class="profile-section">
-      <img src="" id="myProfilePic" class="my-dp" alt="My DP" onerror="this.src='https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff'">
-      <div class="profile-info">
-        <h4 id="welcomeName">Loading...</h4>
-        <label for="dpInput" class="upload-dp-btn">Change Profile Pic</label>
-        <input type="file" id="dpInput" accept="image/*" onchange="uploadDP(event)">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="profile-section">
+        <img src="" id="myProfilePic" class="my-dp" onerror="this.src='https://ui-avatars.com/api/?name=User&background=2AABEE&color=fff'">
+        <div class="profile-info">
+          <h4 id="welcomeName">Loading...</h4>
+          <label for="dpInput" class="upload-dp-btn">Change Profile</label>
+          <input type="file" id="dpInput" style="display:none;" accept="image/*" onchange="uploadDP(event)">
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openGuide()" title="How to use">❓</button>
+        <button class="icon-btn" onclick="logout()" title="Logout" style="color:#ef4444;">⏻</button>
       </div>
     </div>
 
-    <!-- NAYA: WhatsApp Status Bar -->
+    <!-- STATUS BAR -->
     <div class="status-bar" id="statusBar">
       <div class="status-circle" onclick="document.getElementById('statusInput').click()">
         <div class="status-add">+</div>
-        <input type="file" id="statusInput" accept="image/*,video/*" onchange="uploadStatus(event)">
+        <input type="file" id="statusInput" style="display:none;" accept="image/*,video/*" onchange="uploadStatus(event)">
         <p>My Status</p>
       </div>
-      <!-- Statuses will be injected here -->
     </div>
 
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search users..." oninput="debounceSearch()">
-      <div class="search-results" id="searchResults" style="position: absolute; background: #151515; border-radius: 12px; width: 90%; z-index: 50; display: none;"></div>
+      <input type="text" id="searchInput" placeholder="Search or start new chat..." autocomplete="off" oninput="debounceSearch()">
+      <div class="search-results" id="searchResults"></div>
     </div>
     
     <div class="chat-list" id="chatList"></div>
   </div>
 
-  <div class="main-chat">
+  <!-- MAIN CHAT -->
+  <div class="main-chat" id="mainChat">
+    <div class="chat-bg"></div> <!-- Telegram Pattern -->
+
     <div class="chat-header">
-      <span class="back-btn" onclick="closeChatMobile()" style="display:none; cursor:pointer; color:#38bdf8; font-size:24px;">←</span>
-      <img src="" id="headerAvatar" class="header-avatar" onerror="this.style.display='none'">
+      <span class="back-btn" onclick="closeChatMobile()">←</span>
       <div class="chat-header-info">
         <h3 id="chatWithName">Select a chat</h3>
         <div class="status-container">
@@ -129,21 +237,60 @@
     </div>
     
     <ul id="messages">
-      <div style="text-align:center; color:#666; margin-top:50px;">Select a chat to start messaging</div>
+      <div style="text-align:center; color:#7f91a4; margin-top:50px; font-size: 14px;">Select a chat to start messaging</div>
     </ul>
     
     <div class="input-area" id="inputArea" style="display:none;">
       <label for="fileInput" class="attach-btn">📎</label>
-      <input type="file" id="fileInput" accept="image/*,video/*" onchange="showFileName()" />
-      <input type="text" id="msgInput" placeholder="Type a message..." onkeypress="handleEnter(event)" />
-      <button class="send-btn" onclick="sendMessage()">Send</button>
+      <input type="file" id="fileInput" style="display:none;" accept="image/*,video/*">
+      <input type="text" id="msgInput" placeholder="Write a message..." onkeypress="handleEnter(event)" />
+      <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
   </div>
 
-  <!-- Status Viewer Modal -->
-  <div class="status-modal" id="statusModal">
-    <span class="close-status" onclick="closeStatus()">×</span>
-    <div id="statusContent"></div>
+  <!-- STATUS MODAL -->
+  <div class="modal-overlay" id="statusModal" onclick="closeStatus()">
+    <div class="modal-content" style="background: transparent; box-shadow: none; border: none; text-align: center;" onclick="event.stopPropagation()">
+      <span class="modal-close" onclick="closeStatus()">×</span>
+      <div id="statusContent"></div>
+    </div>
+  </div>
+
+  <!-- GUIDE / HELP MODAL -->
+  <div class="modal-overlay" id="guideModal" onclick="closeGuide()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="modal-close" onclick="closeGuide()">×</span>
+      <h2 class="guide-title">How to use TridevChat</h2>
+      
+      <div class="guide-step">
+        <strong>1. Start a Chat</strong><br>
+        Use the search bar (top left) to type a username. Click on the result to open a chat.
+      </div>
+      
+      <div class="guide-step">
+        <strong>2. Send Media</strong><br>
+        Click the <span>📎 (Paperclip)</span> icon next to the text box to send images or videos.
+      </div>
+
+      <div class="guide-step">
+        <strong>3. Change Profile Picture</strong><br>
+        Click on <span>"Change Profile"</span> below your name to update your DP.
+      </div>
+      
+      <div class="guide-step">
+        <strong>4. Add a Status</strong><br>
+        Click the <span>"+"</span> button in the Status bar to upload an image or video for 24 hours.
+      </div>
+
+      <div class="guide-step">
+        <strong>5. Message Ticks</strong><br>
+        ✓ = Sent <br>
+        ✓✓ = Delivered <br>
+        <span style="color:#2AABEE;">✓✓ = Seen (Blue)</span>
+      </div>
+      
+      <button onclick="closeGuide()" style="width:100%; padding:12px; background:#2AABEE; color:#fff; border:none; border-radius:8px; font-weight:bold; margin-top:10px; cursor:pointer;">Got it!</button>
+    </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
@@ -158,7 +305,6 @@
       
       document.getElementById('welcomeName').innerText = myUsername;
       
-      // Load my DP
       const myPic = localStorage.getItem('myProfilePic');
       if(myPic) document.getElementById('myProfilePic').src = myPic;
 
@@ -189,7 +335,11 @@
       loadStatuses();
     }
 
-    // --- PROFILE PIC UPLOAD ---
+    // --- GUIDE LOGIC ---
+    function openGuide() { document.getElementById('guideModal').classList.add('active'); }
+    function closeGuide() { document.getElementById('guideModal').classList.remove('active'); }
+
+    // --- PROFILE & STATUS UPLOAD ---
     async function uploadDP(event) {
       const file = event.target.files[0];
       if(!file) return;
@@ -203,12 +353,10 @@
         if(data.success) {
           document.getElementById('myProfilePic').src = data.profilePic;
           localStorage.setItem('myProfilePic', data.profilePic);
-          alert("Profile Pic Updated!");
         }
       } catch(err) { alert("Error uploading DP"); }
     }
 
-    // --- STATUS UPLOAD & VIEW ---
     async function uploadStatus(event) {
       const file = event.target.files[0];
       if(!file) return;
@@ -219,10 +367,7 @@
       try {
         const res = await fetch('/api/status', { method: 'POST', body: formData });
         const data = await res.json();
-        if(data.success) {
-          alert("Status Uploaded successfully!");
-          loadStatuses();
-        }
+        if(data.success) loadStatuses();
       } catch(err) { alert("Error uploading status"); }
     }
 
@@ -230,7 +375,6 @@
       const res = await fetch('/api/status');
       const statuses = await res.json();
       const bar = document.getElementById('statusBar');
-      // Clear old (except My Status)
       Array.from(bar.children).forEach((el, index) => { if(index > 0) el.remove(); });
 
       statuses.forEach(status => {
@@ -238,7 +382,7 @@
         div.className = 'status-circle';
         div.onclick = () => showStatus(status);
         div.innerHTML = `
-          <img src="${status.profilePic || 'https://ui-avatars.com/api/?name='+status.username}" alt="${status.username}">
+          <img src="${status.profilePic || 'https://ui-avatars.com/api/?name='+status.username}&background=2AABEE&color=fff" alt="${status.username}">
           <p>${status.username}</p>
         `;
         bar.appendChild(div);
@@ -250,14 +394,10 @@
       const content = document.getElementById('statusContent');
       content.innerHTML = '';
       
-      if(status.type === 'image') {
-        content.innerHTML = `<img src="${status.contentUrl}">`;
-      } else {
-        content.innerHTML = `<video controls autoplay src="${status.contentUrl}"></video>`;
-      }
+      if(status.type === 'image') content.innerHTML = `<img src="${status.contentUrl}">`;
+      else content.innerHTML = `<video controls autoplay src="${status.contentUrl}"></video>`;
       modal.classList.add('active');
       
-      // Auto close after 5 seconds (optional)
       setTimeout(() => { if(modal.classList.contains('active')) closeStatus(); }, 5000);
     }
 
@@ -283,7 +423,7 @@
       clearTimeout(searchTimeout);
       const query = document.getElementById('searchInput').value.trim();
       const resultsBox = document.getElementById('searchResults');
-      if (query.length < 1) { resultsBox.style.display = 'none'; return; }
+      if (query.length < 1) { resultsBox.classList.remove('active'); return; }
 
       searchTimeout = setTimeout(async () => {
         const res = await fetch(`/api/search-users/${query}`);
@@ -292,12 +432,12 @@
         users.forEach(user => {
           if (user.username === myUsername) return; 
           const div = document.createElement('div');
-          div.style.cssText = "padding:10px; border-bottom:1px solid #222; cursor:pointer; color:white;";
+          div.className = 'search-result-item';
           div.innerText = user.username;
-          div.onmousedown = () => { openChat(user.username); resultsBox.style.display = 'none'; };
+          div.onmousedown = () => { openChat(user.username); resultsBox.classList.remove('active'); };
           resultsBox.appendChild(div);
         });
-        resultsBox.style.display = 'block';
+        resultsBox.classList.add('active');
       }, 300);
     }
 
@@ -325,12 +465,8 @@
       document.getElementById('chatWithName').innerText = username;
       document.getElementById('inputArea').style.display = 'flex';
       document.getElementById('messages').innerHTML = '';
+      document.getElementById('mainChat').classList.add('open');
       
-      // Show avatar in header
-      const avatar = document.getElementById('headerAvatar');
-      avatar.style.display = 'flex';
-      avatar.src = `https://ui-avatars.com/api/?name=${username}&background=0ea5e9&color=fff`;
-
       updateStatusUI(); 
       loadChatHistory(username);
       loadRecentChats(); 
@@ -342,7 +478,7 @@
       const res = await fetch(`/api/chat/${myUsername}/${to}`);
       const messages = await res.json();
       if (messages.length === 0) {
-        msgContainer.innerHTML = `<div style="text-align:center; color:#666; margin-top:20px;">No messages yet.</div>`;
+        msgContainer.innerHTML = `<div style="text-align:center; color:#7f91a4; margin-top:20px;">No messages yet.</div>`;
         return;
       }
       messages.forEach(msg => displayMessage(msg));
@@ -379,7 +515,7 @@
     async function sendMessage() {
       const text = document.getElementById('msgInput').value.trim();
       const fileInput = document.getElementById('fileInput');
-      if (!currentChatUser) return;
+      if (!currentChatUser) return alert("Select a chat first!");
       if (!text && fileInput.files.length === 0) return;
 
       let fileUrl = '', fileType = '';
