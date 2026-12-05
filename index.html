@@ -26,7 +26,6 @@
       --bubble-their: #182533;
     }
 
-    /* Device-specific base */
     html, body {
       height: 100%;
       height: 100dvh;
@@ -37,12 +36,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      display: flex;
-      flex-direction: row;
-    }
+    body { display: flex; flex-direction: row; }
 
-    /* --- SCROLLBAR --- */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
@@ -52,21 +47,13 @@
       width: var(--sidebar-width); 
       background: var(--bg-sidebar); 
       border-right: 1px solid var(--border-subtle); 
-      display: flex; 
-      flex-direction: column; 
-      position: relative; 
-      z-index: 10;
-      flex-shrink: 0;
+      display: flex; flex-direction: column; position: relative; z-index: 10; flex-shrink: 0;
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
     
     .sidebar-header { 
-      padding: 15px 20px; 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      border-bottom: 1px solid var(--border-subtle);
-      min-height: var(--header-height);
+      padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; 
+      border-bottom: 1px solid var(--border-subtle); min-height: var(--header-height);
     }
     
     .profile-section { display: flex; align-items: center; gap: 12px; cursor: pointer; }
@@ -77,15 +64,14 @@
     .profile-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
     .profile-info p { font-size: 12px; color: var(--text-secondary); }
     .upload-dp-btn { 
-      background: none; border: none; color: var(--accent); 
-      font-size: 11px; cursor: pointer; margin-top: 2px; padding: 0;
+      background: none; border: none; color: var(--accent); font-size: 11px; 
+      cursor: pointer; margin-top: 2px; padding: 0;
     }
 
     .header-actions { display: flex; gap: 10px; }
     .icon-btn { 
-      background: transparent; border: none; color: var(--text-secondary); 
-      font-size: 18px; cursor: pointer; transition: 0.2s; 
-      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; color: var(--text-secondary); font-size: 18px; 
+      cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;
       min-width: 32px; min-height: 32px;
     }
     .icon-btn:hover { color: var(--accent); }
@@ -94,8 +80,7 @@
     .search-box { padding: 10px 15px; position: relative; }
     .search-box input { 
       width: 100%; padding: 12px 15px; background: var(--bg-panel); border: none; 
-      border-radius: 10px; color: white; outline: none; transition: 0.3s; 
-      font-family: 'Inter'; font-size: 14px;
+      border-radius: 10px; color: white; outline: none; transition: 0.3s; font-family: 'Inter'; font-size: 14px;
     }
     .search-box input::placeholder { color: var(--text-secondary); }
     .search-box input:focus { background: #2b394a; box-shadow: 0 0 0 1px var(--accent); }
@@ -107,16 +92,14 @@
     }
     .search-results.active { display: block; }
     .search-result-item { 
-      padding: 12px 15px; cursor: pointer; 
-      border-bottom: 1px solid var(--border-subtle); font-size: 14px;
+      padding: 12px 15px; cursor: pointer; border-bottom: 1px solid var(--border-subtle); font-size: 14px;
     }
     .search-result-item:last-child { border-bottom: none; }
     .search-result-item:hover { background: #2b394a; }
 
     /* STATUS BAR */
     .status-bar { 
-      display: flex; gap: 12px; padding: 10px 15px 20px; 
-      border-bottom: 1px solid var(--border-subtle); 
+      display: flex; gap: 12px; padding: 10px 15px 20px; border-bottom: 1px solid var(--border-subtle); 
       overflow-x: auto; flex-shrink: 0;
     }
     .status-bar::-webkit-scrollbar { display: none; }
@@ -126,19 +109,16 @@
       cursor: pointer; position: relative; flex-shrink: 0;
     }
     .status-circle img { 
-      width: 100%; height: 100%; border-radius: 50%; 
-      object-fit: cover; border: 2px solid var(--bg-sidebar); 
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid var(--bg-sidebar); 
     }
     .status-add { 
-      display: flex; justify-content: center; align-items: center; 
-      background: var(--bg-panel); width: 100%; height: 100%; 
-      border-radius: 50%; font-size: 22px; color: var(--accent); 
+      display: flex; justify-content: center; align-items: center; background: var(--bg-panel); 
+      width: 100%; height: 100%; border-radius: 50%; font-size: 22px; color: var(--accent); 
       border: 2px solid var(--bg-sidebar);
     }
     .status-circle p { 
       position: absolute; bottom: -18px; width: 100%; text-align: center; 
-      font-size: 11px; color: #fff; white-space: nowrap; 
-      overflow: hidden; text-overflow: ellipsis;
+      font-size: 11px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     /* CHAT LIST */
@@ -148,99 +128,63 @@
       cursor: pointer; transition: 0.2s; position: relative;
     }
     .chat-item:hover, .chat-item.active { background: var(--bg-hover); }
-    
-    .chat-avatar {
-      width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-    }
+    .chat-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
     .chat-info { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .chat-name-time { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
     .chat-name-time .name { font-weight: 600; font-size: 15px; color: #fff; }
     .chat-name-time .chat-time { font-size: 12px; color: var(--text-secondary); }
     .chat-preview { display: flex; align-items: center; gap: 5px; }
     .last-msg { 
-      font-size: 13px; color: var(--text-secondary); 
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; 
+      font-size: 13px; color: var(--text-secondary); white-space: nowrap; 
+      overflow: hidden; text-overflow: ellipsis; max-width: 180px; 
     }
-    
     .unread-badge { 
       background: var(--accent); color: #fff; font-size: 11px; font-weight: bold; 
-      padding: 2px 7px; border-radius: 10px; position: absolute; 
-      right: 15px; bottom: 20px; display: none;
+      padding: 2px 7px; border-radius: 10px; position: absolute; right: 15px; bottom: 20px; display: none;
     }
     .chat-item.has-unread .unread-badge { display: block; }
 
     /* --- MAIN CHAT --- */
     .main-chat { 
-      flex: 1; display: flex; flex-direction: column; 
-      background: var(--bg-base); position: relative;
-      min-width: 0;
+      flex: 1; display: flex; flex-direction: column; background: var(--bg-base); 
+      position: relative; min-width: 0;
     }
-    
     .chat-bg {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
       background-image: url('https://web.telegram.org/a/chat-bg-pattern-light.ee148af169a6d4f47a83.png');
       background-size: 400px; opacity: 0.3; pointer-events: none;
     }
-
     .chat-header { 
-      padding: 15px 20px; background: var(--bg-sidebar); 
-      display: flex; align-items: center; gap: 15px; 
-      border-bottom: 1px solid var(--border-subtle); 
-      z-index: 1; position: relative;
-      min-height: var(--header-height);
+      padding: 15px 20px; background: var(--bg-sidebar); display: flex; align-items: center; gap: 15px; 
+      border-bottom: 1px solid var(--border-subtle); z-index: 1; position: relative; min-height: var(--header-height);
     }
-    
     .chat-header-info h3 { font-size: 16px; font-weight: 600; color: #fff; }
-    .status-container { 
-      display: flex; align-items: center; gap: 5px; 
-      font-size: 13px; color: var(--text-secondary); margin-top: 2px;
-    }
-    .status-dot { 
-      width: 8px; height: 8px; border-radius: 50%; 
-      background: var(--text-secondary); transition: 0.3s;
-    }
+    .status-container { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); transition: 0.3s; }
     .status-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
     .status-text.online { color: var(--accent); }
 
     #messages { 
       flex: 1; list-style: none; padding: 20px; overflow-y: auto; 
-      display: flex; flex-direction: column; gap: 10px;
-      z-index: 1; position: relative;
+      display: flex; flex-direction: column; gap: 10px; z-index: 1; position: relative;
       -webkit-overflow-scrolling: touch;
     }
-
-    /* TELEGRAM BUBBLES */
     #messages li { 
-      max-width: 70%; padding: 10px 14px; border-radius: 12px; 
-      font-size: 15px; line-height: 1.4; 
-      position: relative; animation: popIn 0.2s ease-out; 
-      display: flex; flex-direction: column;
+      max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; 
+      position: relative; animation: popIn 0.2s ease-out; display: flex; flex-direction: column;
       box-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
-    @keyframes popIn { 
-      from { opacity: 0; transform: scale(0.98); } 
-      to { opacity: 1; transform: scale(1); } 
-    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 
-    #messages li.my-msg { 
-      align-self: flex-end; background: var(--bubble-my); 
-      color: #fff; border-bottom-right-radius: 4px; 
-    }
-    #messages li.their-msg { 
-      align-self: flex-start; background: var(--bubble-their); 
-      color: #fff; border-bottom-left-radius: 4px; 
-    }
+    #messages li.my-msg { align-self: flex-end; background: var(--bubble-my); color: #fff; border-bottom-right-radius: 4px; }
+    #messages li.their-msg { align-self: flex-start; background: var(--bubble-their); color: #fff; border-bottom-left-radius: 4px; }
     
     .msg-text { word-wrap: break-word; margin-bottom: 4px; }
     .msg-media { max-width: 100%; border-radius: 8px; margin-bottom: 4px; }
 
-    .msg-footer { 
-      display: flex; justify-content: flex-end; align-items: center; 
-      gap: 4px; margin-top: 2px;
-    }
+    .msg-footer { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 2px; }
     .time { font-size: 11px; color: var(--text-secondary); }
     #messages li.my-msg .time { color: #a0b4c7; }
-
     .ticks { display: flex; align-items: center; font-size: 12px; font-weight: bold; }
     .tick-sent { color: var(--text-secondary); }
     .tick-delivered { color: var(--text-secondary); }
@@ -248,99 +192,59 @@
 
     /* INPUT AREA */
     .input-area { 
-      padding: 15px 20px; background: var(--bg-sidebar); 
-      display: flex; gap: 15px; align-items: center; 
-      z-index: 1; position: relative; 
-      border-top: 1px solid var(--border-subtle);
-      min-height: var(--input-height);
+      padding: 15px 20px; background: var(--bg-sidebar); display: flex; gap: 15px; align-items: center; 
+      z-index: 1; position: relative; border-top: 1px solid var(--border-subtle); min-height: var(--input-height);
     }
     input[type="text"] { 
       flex: 1; padding: 14px 20px; background: var(--bg-panel); border: none; 
-      border-radius: 20px; color: white; outline: none; font-size: 15px; 
-      font-family: 'Inter'; min-width: 0;
+      border-radius: 20px; color: white; outline: none; font-size: 15px; font-family: 'Inter'; min-width: 0;
     }
-    .attach-btn { 
-      color: var(--text-secondary); font-size: 24px; 
-      cursor: pointer; transition: 0.2s; flex-shrink: 0;
-    }
+    .attach-btn { color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: 0.2s; flex-shrink: 0; }
     .attach-btn:hover { color: var(--accent); }
     button.send-btn { 
-      background: var(--accent); color: #fff; border: none; 
-      width: 45px; height: 45px; border-radius: 50%; 
-      display: flex; justify-content: center; align-items: center; 
-      cursor: pointer; transition: 0.2s; font-size: 20px; flex-shrink: 0;
+      background: var(--accent); color: #fff; border: none; width: 45px; height: 45px; border-radius: 50%; 
+      display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-size: 20px; flex-shrink: 0;
     }
     button.send-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
     button.send-btn:active { transform: scale(0.95); }
 
-    .back-btn { 
-      display: none; cursor: pointer; font-size: 24px; 
-      color: var(--text-secondary); flex-shrink: 0;
-    }
+    .back-btn { display: none; cursor: pointer; font-size: 24px; color: var(--text-secondary); flex-shrink: 0; }
 
     /* --- MODALS --- */
     .modal-overlay {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-      background: rgba(0,0,0,0.85);
-      display: none; justify-content: center; align-items: center; 
-      z-index: 1000; backdrop-filter: blur(5px);
-      padding: 20px;
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+      display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); padding: 20px;
     }
     .modal-overlay.active { display: flex; }
     
     .modal-content {
-      background: var(--bg-sidebar); padding: 30px; border-radius: 16px; 
-      width: 100%; max-width: 400px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-      border: 1px solid rgba(255,255,255,0.1);
-      position: relative; animation: popIn 0.3s ease-out;
-      max-height: 90dvh; overflow-y: auto;
+      background: var(--bg-sidebar); padding: 30px; border-radius: 16px; width: 100%; max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+      position: relative; animation: popIn 0.3s ease-out; max-height: 90dvh; overflow-y: auto;
     }
 
-    .modal-close { 
-      position: absolute; top: 15px; right: 15px; 
-      cursor: pointer; font-size: 24px; color: var(--text-secondary); 
-    }
+    .modal-close { position: absolute; top: 15px; right: 15px; cursor: pointer; font-size: 24px; color: var(--text-secondary); }
     
-    #statusContent img, #statusContent video { 
-      max-width: 100%; max-height: 80dvh; border-radius: 8px; 
-    }
+    #statusContent img, #statusContent video { max-width: 100%; max-height: 80dvh; border-radius: 8px; object-fit: contain; }
 
-    /* Status Viewer Styling */
-    .status-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .status-header .status-dp { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-    .status-header span { font-weight: 600; font-size: 16px; color: #fff; }
-    .status-viewers {
-      margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;
-    }
-    .viewer-badge {
-      background: rgba(255,255,255,0.1); padding: 4px 8px;
-      border-radius: 12px; font-size: 12px; color: #fff;
-    }
-
-    .guide-title { 
-      color: var(--accent); font-size: 20px; margin-bottom: 15px; 
-      border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; 
-    }
-    .guide-step { 
-      margin-bottom: 15px; font-size: 14px; 
-      line-height: 1.5; color: #e2e8f0; 
-    }
+    .guide-title { color: var(--accent); font-size: 20px; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+    .guide-step { margin-bottom: 15px; font-size: 14px; line-height: 1.5; color: #e2e8f0; }
     .guide-step strong { color: #fff; }
     .guide-step span { color: var(--accent); font-weight: bold; }
 
     /* --- DEVICE SPECIFIC LAYOUTS --- */
-
     @media (max-width: 767px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; position: absolute; height: 100%; z-index: 20; border-right: none; }
-      .main-chat { width: 100%; position: absolute; height: 100%; z-index: 30; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+      .main-chat { 
+        width: 100%; position: absolute; height: 100%; z-index: 30; transform: translateX(100%); 
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+      }
       .main-chat.open { transform: translateX(0); }
       .back-btn { display: block; }
       .profile-section .upload-dp-btn { display: none; }
       #messages li { max-width: 85%; }
       .last-msg { max-width: 200px; }
-      .status-bar { padding-bottom: 20px; }
       .sidebar-header { padding: 12px 15px; }
       .search-box { padding: 8px 12px; }
       .chat-item { padding: 10px 12px; }
@@ -387,10 +291,6 @@
       .chat-item { padding: 14px 12px; }
       .attach-btn { padding: 8px; }
       button.send-btn { width: 48px; height: 48px; }
-    }
-
-    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-      .chat-bg { background-size: 300px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -463,8 +363,8 @@
   <!-- STATUS MODAL -->
   <div class="modal-overlay" id="statusModal" onclick="closeStatus()">
     <div class="modal-content" style="background: transparent; box-shadow: none; border: none; text-align: center; padding: 0;" onclick="event.stopPropagation()">
-      <span class="modal-close" onclick="closeStatus()" style="background: rgba(0,0,0,0.6); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">×</span>
-      <div id="statusContent"></div>
+      <span class="modal-close" onclick="closeStatus()" style="background: rgba(0,0,0,0.6); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 10;">×</span>
+      <div id="statusContent" style="position:relative; width: 100%; max-width: 450px; margin: 0 auto;"></div>
     </div>
   </div>
 
@@ -556,7 +456,7 @@
       document.getElementById('welcomeName').innerText = myUsername;
       
       const myPic = localStorage.getItem('myProfilePic');
-      if(myPic) document.getElementById('myProfilePic').src = myPic;
+      if(myPic) document.getElementById('myProfilePic').src = `${myPic}?t=${Date.now()}`;
 
       socket = io({ auth: { username: myUsername } });
       
@@ -582,27 +482,25 @@
         if (currentChatUser === username) updateStatusUI();
       });
 
-      // Global DP Sync
       socket.on('profile updated', ({ username, profilePic }) => {
+        const newSrc = profilePic ? `${profilePic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${username}&background=2AABEE&color=fff`;
         const chatItem = document.querySelector(`.chat-item[data-user="${username}"]`);
         if (chatItem) {
           const img = chatItem.querySelector('.chat-avatar');
-          if (img) img.src = profilePic || `https://ui-avatars.com/api/?name=${username}&background=2AABEE&color=fff`;
+          if (img) img.src = newSrc;
         }
         const statusItem = document.querySelector(`.status-circle[data-user="${username}"]`);
         if (statusItem) {
           const img = statusItem.querySelector('img');
-          if (img) img.src = profilePic || `https://ui-avatars.com/api/?name=${username}&background=2AABEE&color=fff`;
+          if (img) img.src = newSrc;
         }
       });
 
       socket.on('chat list update', () => { loadRecentChats(); });
 
-      // Live Status Viewer Update
       socket.on('status viewed', ({ statusId, viewer }) => {
         const viewerList = document.getElementById(`viewers-${statusId}`);
         if (viewerList) {
-          // Remove "Viewed by: X" and just append badge
           const span = document.createElement('span');
           span.className = 'viewer-badge';
           span.innerText = viewer;
@@ -630,8 +528,9 @@
         const res = await fetch('/api/update-profile', { method: 'POST', body: formData });
         const data = await res.json();
         if(data.success) {
-          document.getElementById('myProfilePic').src = data.profilePic;
+          document.getElementById('myProfilePic').src = `${data.profilePic}?t=${Date.now()}`;
           localStorage.setItem('myProfilePic', data.profilePic);
+          loadRecentChats();
         }
       } catch(err) { alert("Error uploading DP"); }
     }
@@ -652,38 +551,61 @@
 
     async function loadStatuses() {
       const res = await fetch('/api/status');
-      const statuses = await res.json();
+      const groupedStatuses = await res.json();
       const bar = document.getElementById('statusBar');
       Array.from(bar.children).forEach((el, index) => { if(index > 0) el.remove(); });
 
-      statuses.forEach(status => {
+      groupedStatuses.forEach(group => {
+        if (group.username === myUsername) return; 
+
         const div = document.createElement('div');
         div.className = 'status-circle';
-        div.dataset.user = status.username;
-        div.onclick = () => showStatus(status);
+        div.dataset.user = group.username;
+        div.onclick = () => showStatus(group);
+        
+        const dpSrc = group.profilePic ? `${group.profilePic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${group.username}&background=2AABEE&color=fff`;
+        
         div.innerHTML = `
-          <img src="${status.profilePic || 'https://ui-avatars.com/api/?name='+status.username+'&background=2AABEE&color=fff'}" alt="${status.username}">
-          <p>${status.username}</p>
+          <img src="${dpSrc}" alt="${group.username}">
+          <p>${group.username}</p>
         `;
         bar.appendChild(div);
       });
     }
 
-    function showStatus(status) {
+    // ---- STORY VIEWER LOGIC ----
+    let currentStatusIndex = 0;
+    let currentStatusGroup = null;
+    let statusTimer = null;
+
+    function showStatus(group) {
+      currentStatusGroup = group;
+      currentStatusIndex = 0;
+      renderCurrentStatus();
+    }
+
+    function renderCurrentStatus() {
       const modal = document.getElementById('statusModal');
       const content = document.getElementById('statusContent');
+      
+      if (!currentStatusGroup || currentStatusIndex >= currentStatusGroup.items.length) {
+        closeStatus();
+        return;
+      }
+
+      const status = currentStatusGroup.items[currentStatusIndex];
       content.innerHTML = '';
       
       let mediaHtml = '';
-      if(status.type === 'image') mediaHtml = `<img src="${status.contentUrl}">`;
-      else mediaHtml = `<video controls autoplay src="${status.contentUrl}"></video>`;
+      if(status.type === 'image') mediaHtml = `<img src="${status.contentUrl}?t=${Date.now()}">`;
+      else mediaHtml = `<video controls autoplay src="${status.contentUrl}?t=${Date.now()}"></video>`;
 
-      let viewersHtml = `<div class="status-viewers" id="viewers-${status._id}">`;
+      let viewersHtml = `<div class="status-viewers" id="viewers-${status._id}" style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:10px;">`;
       if (status.username === myUsername) {
-        viewersHtml += `<p style="font-size:12px; color:#7f91a4; margin-bottom:5px; width:100%;">Viewed by: ${status.viewers ? status.viewers.length : 0}</p>`;
+        viewersHtml += `<p style="font-size:12px; color:#7f91a4; margin-bottom:5px; width:100%; text-align:left;">Viewed by: ${status.viewers ? status.viewers.length : 0}</p>`;
         if (status.viewers) {
           status.viewers.forEach(v => {
-            viewersHtml += `<span class="viewer-badge">${v}</span>`;
+            viewersHtml += `<span class="viewer-badge" style="background:rgba(255,255,255,0.1); padding:4px 8px; border-radius:12px; font-size:12px; color:#fff;">${v}</span>`;
           });
         }
       } else {
@@ -692,24 +614,58 @@
       viewersHtml += `</div>`;
 
       content.innerHTML = `
-        <div class="status-header">
-          <img src="${status.profilePic || 'https://ui-avatars.com/api/?name='+status.username+'&background=2AABEE&color=fff'}" class="status-dp">
-          <span>${status.username}</span>
+        <div class="status-header" style="position: relative; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${status.profilePic ? status.profilePic+'?t='+Date.now() : 'https://ui-avatars.com/api/?name='+status.username+'&background=2AABEE&color=fff'}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            <span style="font-weight: 600; font-size: 16px; color: #fff;">${status.username}</span>
+          </div>
+          <div style="display:flex; gap:5px; position:absolute; top:15px; right:10px;">
+            ${currentStatusGroup.items.map((_, i) => `<div style="width:20px; height:3px; background:${i === currentStatusIndex ? '#fff' : 'rgba(255,255,255,0.3)'}; border-radius:2px;"></div>`).join('')}
+          </div>
         </div>
-        ${mediaHtml}
+        <div style="position:relative;">
+          ${mediaHtml}
+          <div style="position:absolute; top:50%; left:0; right:0; display:flex; justify-content:space-between; padding:0 10px; transform:translateY(-50%);">
+            <button onclick="prevStatus(event)" style="background:rgba(0,0,0,0.5); color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:20px; cursor:pointer; ${currentStatusIndex === 0 ? 'display:none;' : ''}">❮</button>
+            <button onclick="nextStatus(event)" style="background:rgba(0,0,0,0.5); color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:20px; cursor:pointer;">❯</button>
+          </div>
+        </div>
         ${viewersHtml}
       `;
       
       modal.classList.add('active');
       
+      clearTimeout(statusTimer);
       if(status.type === 'image') {
-        setTimeout(() => { if(modal.classList.contains('active')) closeStatus(); }, 5000);
+        statusTimer = setTimeout(() => nextStatus(), 5000); 
+      } else {
+        const vid = content.querySelector('video');
+        if (vid) vid.onended = () => nextStatus();
+      }
+    }
+
+    function nextStatus(e) {
+      if(e) e.stopPropagation();
+      clearTimeout(statusTimer);
+      currentStatusIndex++;
+      renderCurrentStatus();
+    }
+
+    function prevStatus(e) {
+      if(e) e.stopPropagation();
+      clearTimeout(statusTimer);
+      if(currentStatusIndex > 0) {
+        currentStatusIndex--;
+        renderCurrentStatus();
       }
     }
 
     function closeStatus() {
+      clearTimeout(statusTimer);
       document.getElementById('statusModal').classList.remove('active');
       document.getElementById('statusContent').innerHTML = '';
+      currentStatusGroup = null;
+      currentStatusIndex = 0;
     }
 
     // ---- CHAT ----
@@ -760,9 +716,10 @@
         div.onclick = () => openChat(chat.username);
         
         const timeStr = new Date(chat.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const dpSrc = chat.profilePic ? `${chat.profilePic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${chat.username}&background=2AABEE&color=fff`;
         
         div.innerHTML = `
-          <img class="chat-avatar" src="${chat.profilePic || 'https://ui-avatars.com/api/?name='+chat.username+'&background=2AABEE&color=fff'}" alt="${chat.username}">
+          <img class="chat-avatar" src="${dpSrc}" alt="${chat.username}">
           <div class="chat-info">
             <div class="chat-name-time">
               <span class="name">${chat.username}</span>
