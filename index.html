@@ -11,39 +11,29 @@
     
     body { 
       font-family: 'Inter', sans-serif; 
-      background: #0e1621; /* Telegram Dark Blue */
+      background: #0e1621; 
       color: #ffffff; 
       height: 100vh; 
       display: flex; 
       overflow: hidden; 
     }
 
-    /* --- CUSTOM SCROLLBAR --- */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
-    /* --- LEFT SIDEBAR (Chats) --- */
     .sidebar { 
-      width: 380px; 
-      background: #17212b; /* Telegram Sidebar Dark */
-      border-right: 1px solid rgba(255,255,255,0.05); 
-      display: flex; flex-direction: column; 
-      position: relative;
-      box-shadow: 2px 0 15px rgba(0,0,0,0.2);
-      z-index: 10;
+      width: 380px; background: #17212b; border-right: 1px solid rgba(255,255,255,0.05); 
+      display: flex; flex-direction: column; position: relative;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.2); z-index: 10;
     }
 
-    .sidebar-header { 
-      padding: 20px; 
-      display: flex; justify-content: space-between; align-items: center; 
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-    
+    .sidebar-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .user-profile { display: flex; align-items: center; gap: 12px; }
+    
     .avatar { 
-      width: 40px; height: 40px; border-radius: 50%; 
+      width: 45px; height: 45px; border-radius: 50%; 
       background: linear-gradient(135deg, #2AABEE, #229ED9); 
       display: flex; justify-content: center; align-items: center; 
       font-weight: bold; font-size: 18px; color: #fff;
@@ -52,49 +42,24 @@
     .user-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
     .user-info p { font-size: 12px; color: #7f91a4; }
 
-    .logout-btn { 
-      background: rgba(239, 68, 68, 0.1); color: #ef4444; 
-      border: none; padding: 8px 12px; border-radius: 8px; 
-      cursor: pointer; font-size: 12px; font-weight: 600; 
-      transition: 0.2s;
-    }
+    .logout-btn { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.2s; }
     .logout-btn:hover { background: #ef4444; color: #fff; }
 
     .search-box { padding: 10px 20px; }
-    .search-box input { 
-      width: 100%; padding: 12px 20px; 
-      background: #242f3d; border: none; border-radius: 20px; 
-      color: white; outline: none; transition: 0.3s; font-family: 'Inter';
-    }
+    .search-box input { width: 100%; padding: 12px 20px; background: #242f3d; border: none; border-radius: 20px; color: white; outline: none; transition: 0.3s; font-family: 'Inter'; }
     .search-box input::placeholder { color: #7f91a4; }
     .search-box input:focus { background: #2b394a; box-shadow: 0 0 0 2px #2AABEE; }
 
-    /* Search Results Dropdown */
-    .search-results { 
-      position: absolute; top: 130px; left: 20px; right: 20px; 
-      background: #242f3d; border-radius: 12px; 
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
-      max-height: 250px; overflow-y: auto; z-index: 50; display: none; 
-    }
+    .search-results { position: absolute; top: 130px; left: 20px; right: 20px; background: #242f3d; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-height: 250px; overflow-y: auto; z-index: 50; display: none; }
     .search-results.active { display: block; }
-    .search-result-item { 
-      padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; 
-      font-size: 14px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.05); 
-    }
+    .search-result-item { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .search-result-item:hover { background: #2b394a; }
 
     .chat-list { flex: 1; overflow-y: auto; }
-    .chat-item { 
-      padding: 12px 20px; display: flex; align-items: center; gap: 15px; 
-      cursor: pointer; transition: 0.2s; position: relative; 
-    }
+    .chat-item { padding: 12px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.2s; position: relative; }
     .chat-item:hover, .chat-item.active { background: #202b36; }
     
-    .chat-item .chat-avatar { 
-      width: 50px; height: 50px; border-radius: 50%; 
-      background: #2b394a; display: flex; justify-content: center; align-items: center; 
-      font-weight: bold; font-size: 20px; color: #2AABEE;
-    }
+    .chat-item .chat-avatar { width: 50px; height: 50px; border-radius: 50%; background: #2b394a; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; color: #2AABEE; }
     .chat-item .chat-details { flex: 1; overflow: hidden; }
     .chat-item .name { font-weight: 600; font-size: 15px; margin-bottom: 4px; color: #fff; }
     .chat-item .last-msg { font-size: 13px; color: #7f91a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -102,113 +67,53 @@
     .chat-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     .chat-time { font-size: 11px; color: #7f91a4; }
     
-    .unread-badge { 
-      background: #2AABEE; color: #fff; font-size: 11px; font-weight: bold; 
-      padding: 2px 7px; border-radius: 10px; display: none; 
-    }
+    .unread-badge { background: #2AABEE; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; display: none; }
     .chat-item.has-unread .unread-badge { display: block; }
 
-    /* --- RIGHT CHAT AREA --- */
-    .main-chat { 
-      flex: 1; display: flex; flex-direction: column; 
-      background: #0e1621 url('https://web.telegram.org/a/chat-bg-pattern-light.ee148af169a6d4f47a83.png') repeat;
-      background-size: 400px;
-      position: relative;
-    }
+    .main-chat { flex: 1; display: flex; flex-direction: column; background: #0e1621 url('https://web.telegram.org/a/chat-bg-pattern-light.ee148af169a6d4f47a83.png') repeat; background-size: 400px; position: relative; }
     
-    .chat-header { 
-      padding: 15px 25px; background: #17212b; 
-      display: flex; justify-content: space-between; align-items: center; 
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 5;
-    }
+    .chat-header { padding: 15px 25px; background: #17212b; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 5; }
     .chat-header-info { display: flex; flex-direction: column; }
     .chat-header h3 { font-size: 16px; font-weight: 600; }
     
+    /* Solid Status Dot */
     .status-dot { 
-      width: 8px; height: 8px; border-radius: 50%; background: #7f91a4; 
+      width: 10px; height: 10px; border-radius: 50%; background: #7f91a4; 
       display: inline-block; margin-right: 6px; transition: 0.3s; 
     }
-    .status-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
-    .status-text { font-size: 12px; color: #7f91a4; display: flex; align-items: center; }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .status-text { font-size: 12px; color: #7f91a4; display: flex; align-items: center; font-weight: 500; }
 
-    #messages { 
-      flex: 1; list-style: none; padding: 20px; overflow-y: auto; 
-      display: flex; flex-direction: column; gap: 8px; 
-    }
+    #messages { flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 
-    /* MESSAGE BUBBLES - TELEGRAM STYLE */
-    #messages li { 
-      max-width: 75%; padding: 10px 14px; border-radius: 12px; 
-      font-size: 15px; line-height: 1.4; position: relative; 
-      animation: scaleIn 0.2s ease-out; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-      display: flex; flex-direction: column;
-    }
-    
+    #messages li { max-width: 75%; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; position: relative; animation: scaleIn 0.2s ease-out; box-shadow: 0 1px 2px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
     @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 
-    /* Meri Message (Right) */
-    #messages li.my-msg { 
-      align-self: flex-end; 
-      background: #2b5278; /* Telegram Blue */
-      color: #fff; 
-      border-bottom-right-radius: 4px; 
-    }
-    
-    /* Dost ki Message (Left) */
-    #messages li.their-msg { 
-      align-self: flex-start; 
-      background: #182533; 
-      color: #fff; 
-      border-bottom-left-radius: 4px; 
-    }
+    #messages li.my-msg { align-self: flex-end; background: #2b5278; color: #fff; border-bottom-right-radius: 4px; }
+    #messages li.their-msg { align-self: flex-start; background: #182533; color: #fff; border-bottom-left-radius: 4px; }
 
     .msg-text { word-wrap: break-word; }
     .msg-media { max-width: 100%; border-radius: 8px; margin-top: 8px; }
-
-    .msg-footer { 
-      display: flex; justify-content: flex-end; align-items: center; gap: 5px; 
-      margin-top: 4px; 
-    }
+    .msg-footer { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 4px; }
     .time { font-size: 11px; color: #7f91a4; }
     
-    /* Ticks */
     .ticks { font-size: 12px; font-weight: bold; }
     .tick-sent { color: #7f91a4; }
     .tick-delivered { color: #7f91a4; }
-    .tick-seen { color: #2AABEE; } /* Blue tick */
+    .tick-seen { color: #2AABEE; }
 
-    /* --- INPUT AREA --- */
-    .input-area { 
-      background: #17212b; padding: 15px 20px; 
-      display: flex; gap: 15px; align-items: center; 
-    }
-    
-    .attach-btn { 
-      background: transparent; color: #7f91a4; font-size: 24px; 
-      cursor: pointer; transition: 0.2s; display: flex; align-items: center;
-    }
+    .input-area { background: #17212b; padding: 15px 20px; display: flex; gap: 15px; align-items: center; }
+    .attach-btn { background: transparent; color: #7f91a4; font-size: 24px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; }
     .attach-btn:hover { color: #2AABEE; }
 
-    input[type="text"] { 
-      flex: 1; padding: 14px 20px; background: #242f3d; 
-      border: none; border-radius: 20px; color: white; 
-      outline: none; font-size: 15px; font-family: 'Inter'; 
-      transition: 0.3s;
-    }
+    input[type="text"] { flex: 1; padding: 14px 20px; background: #242f3d; border: none; border-radius: 20px; color: white; outline: none; font-size: 15px; font-family: 'Inter'; transition: 0.3s; }
     input[type="text"]:focus { background: #2b394a; }
 
-    button.send-btn { 
-      background: #2AABEE; color: #fff; border: none; 
-      width: 45px; height: 45px; border-radius: 50%; 
-      display: flex; justify-content: center; align-items: center;
-      cursor: pointer; transition: 0.2s; font-size: 20px;
-      box-shadow: 0 4px 10px rgba(42, 171, 238, 0.3);
-    }
+    button.send-btn { background: #2AABEE; color: #fff; border: none; width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-size: 20px; box-shadow: 0 4px 10px rgba(42, 171, 238, 0.3); }
     button.send-btn:hover { background: #229ED9; transform: scale(1.05); }
 
     .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 15px; color: #7f91a4; }
 
-    /* --- MOBILE RESPONSIVE --- */
     @media (max-width: 768px) {
       .sidebar { width: 100%; position: absolute; height: 100%; z-index: 20; }
       .main-chat { width: 100%; position: absolute; height: 100%; z-index: 30; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -221,7 +126,6 @@
 </head>
 <body>
 
-  <!-- SIDEBAR (Recent Chats) -->
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="user-profile">
@@ -242,14 +146,16 @@
     <div class="chat-list" id="chatList"></div>
   </div>
 
-  <!-- MAIN CHAT -->
   <div class="main-chat" id="mainChat">
     <div class="chat-header">
       <div style="display:flex; align-items:center;">
         <span class="back-btn" onclick="closeChatMobile()">←</span>
         <div class="chat-header-info">
           <h3 id="chatWithName">Select a chat</h3>
-          <div class="status-text" id="statusText"><span class="status-dot" id="userStatusDot"></span><span id="statusLabel">offline</span></div>
+          <div class="status-text">
+            <span class="status-dot" id="userStatusDot"></span>
+            <span id="statusLabel">offline</span>
+          </div>
         </div>
       </div>
     </div>
@@ -271,18 +177,18 @@
     let socket, myUsername, currentChatUser = null;
     const unreadMessages = {}; 
     let searchTimeout;
-    const onlineUsers = new Set();
+    const onlineUsers = new Set(); // Status track karne ke liye
 
     window.onload = () => {
       myUsername = localStorage.getItem('chatUser');
       if (!myUsername) return window.location.href = '/'; 
       
-      // Set avatar letter & name
       document.getElementById('myNameDisplay').innerText = myUsername;
       document.getElementById('myAvatar').innerText = myUsername.charAt(0).toUpperCase();
 
       socket = io({ auth: { username: myUsername } });
       
+      // Message receive logic
       socket.on('private message', (msg) => {
         if (currentChatUser === msg.from || msg.from === myUsername) {
           displayMessage(msg);
@@ -293,6 +199,7 @@
         }
       });
 
+      // Ticks seen logic
       socket.on('messages seen', ({ by }) => {
         document.querySelectorAll(`.my-msg`).forEach(el => {
           const tick = el.querySelector('.ticks');
@@ -300,26 +207,35 @@
         });
       });
 
+      // STATUS UPDATE LOGIC
       socket.on('user status', ({ username, status }) => {
-        if (status === 'online') onlineUsers.add(username);
-        else onlineUsers.delete(username);
-        if (currentChatUser === username) updateStatus();
+        if (status === 'online') {
+          onlineUsers.add(username);
+        } else {
+          onlineUsers.delete(username);
+        }
+        
+        // Agar current chat khuli hai, toh status turant update karo
+        if (currentChatUser === username) {
+          updateStatusUI();
+        }
       });
 
       loadRecentChats();
     }
 
-    function updateStatus() {
+    function updateStatusUI() {
       const dot = document.getElementById('userStatusDot');
       const label = document.getElementById('statusLabel');
+      
       if (onlineUsers.has(currentChatUser)) {
         dot.classList.add('online');
         label.innerText = 'online';
-        label.style.color = '#2AABEE';
+        label.style.color = '#2AABEE'; // Blue text for online
       } else {
         dot.classList.remove('online');
         label.innerText = 'offline';
-        label.style.color = '#7f91a4';
+        label.style.color = '#7f91a4'; // Grey text for offline
       }
     }
 
@@ -377,7 +293,6 @@
           div.className = `chat-item ${currentChatUser === chat.username ? 'active' : ''} ${chat.unreadCount > 0 ? 'has-unread' : ''}`;
           div.onclick = () => openChat(chat.username);
           
-          // Time format
           let timeStr = '';
           if(chat.time) {
              const d = new Date(chat.time);
@@ -408,7 +323,7 @@
       document.getElementById('messages').innerHTML = '';
       document.getElementById('mainChat').classList.add('open');
       
-      updateStatus();
+      updateStatusUI(); // Chat khulte hi status check karo
       loadChatHistory(username);
       loadRecentChats(); 
       
