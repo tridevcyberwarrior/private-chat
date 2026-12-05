@@ -19,7 +19,7 @@ const io = new Server(server, { cors: { origin: "*" } });
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// --- DATABASE CONNECTION WITH RECONNECT ---
+// --- DATABASE CONNECTION ---
 const MONGO_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/privatechat';
 mongoose.connect(MONGO_URI)
   .then(() => console.log("✅ MongoDB Connected"))
@@ -30,19 +30,24 @@ mongoose.connection.on('disconnected', () => {
   setTimeout(() => mongoose.connect(MONGO_URI), 5000);
 });
 
-// Cloudinary Setup
+// --- CLOUDINARY SETUP ---
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
+
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: { folder: 'private_chat_uploads', allowed_formats: ['jpg', 'png', 'jpeg', 'mp4', 'webm'] }
+  params: {
+    folder: 'private_chat_uploads',
+    resource_type: 'auto',
+    allowed_formats: ['jpg', 'png', 'jpeg', 'mp4', 'webm']
+  }
 });
 const upload = multer({ storage: storage });
 
-// Upload Route
+// --- UPLOAD ROUTE ---
 app.post('/upload', upload.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
   const fileUrl = req.file.path; 
@@ -77,7 +82,7 @@ app.post('/api/login', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Server error" }); }
 });
 
-// Profile Pic Update API
+// Profile Pic Update
 app.post('/api/update-profile', upload.single('profilePic'), async (req, res) => {
   try {
     const { username } = req.body;
@@ -89,15 +94,19 @@ app.post('/api/update-profile', upload.single('profilePic'), async (req, res) =>
   } catch (err) { res.status(500).json({ error: "Error updating profile" }); }
 });
 
-// Status APIs
+// --- STATUS APIs ---
 app.post('/api/status', upload.single('statusFile'), async (req, res) => {
   try {
     const { username } = req.body;
-    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+    if (!req.file) return res.status(400).json({ error: "No file uploaded or Cloudinary error" });
+    
     const type = req.file.mimetype.startsWith('image') ? 'image' : 'video';
     const newStatus = await Status.create({ username, contentUrl: req.file.path, type });
     res.json({ success: true, status: newStatus });
-  } catch (err) { res.status(500).json({ error: "Error posting status" }); }
+  } catch (err) {
+    console.error("STATUS UPLOAD ERROR:", err);
+    res.status(500).json({ error: "Error posting status", details: err.message });
+  }
 });
 
 app.get('/api/status', async (req, res) => {
@@ -123,7 +132,7 @@ app.get('/api/status', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error fetching status" }); }
 });
 
-// Messages API
+// --- MESSAGES & CHATS ---
 app.get('/api/chat/:user1/:user2', async (req, res) => {
   try {
     const { user1, user2 } = req.params;
@@ -159,11 +168,7 @@ app.get('/api/recent-chats/:username', async (req, res) => {
       if (!preview && lastMsg.fileType === 'video') preview = '🎥 Video';
 
       return { 
-        username: partner, 
-        lastMessage: preview || '', 
-        time: lastMsg.createdAt, 
-        unreadCount,
-        profilePic: userMap[partner] || ''
+        username: partner, lastMessage: preview || '', time: lastMsg.createdAt, unreadCount, profilePic: userMap[partner] || ''
       };
     });
     res.json(recentChats);
@@ -179,7 +184,7 @@ app.get('/api/search-users/:query', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error" }); }
 });
 
-// Socket.IO
+// --- SOCKET.IO ---
 const onlineUsers = new Map(); 
 io.use((socket, next) => {
   const { username } = socket.handshake.auth;
@@ -223,42 +228,31 @@ io.on('connection', (socket) => {
     }
   });
 
-  // --- WEBRTC SIGNALING (VOICE CALL) ---
+  // WebRTC Signaling
   socket.on('call-user', ({ to, offer, fromName }) => {
     const targetSocket = onlineUsers.get(to);
-    if (targetSocket) {
-      io.to(targetSocket).emit('incoming-call', { from: socket.username, fromName, offer });
-    } else {
-      socket.emit('call-failed', { message: 'User is offline' });
-    }
+    if (targetSocket) io.to(targetSocket).emit('incoming-call', { from: socket.username, fromName, offer });
+    else socket.emit('call-failed', { message: 'User is offline' });
   });
 
   socket.on('answer-call', ({ to, answer }) => {
     const targetSocket = onlineUsers.get(to);
-    if (targetSocket) {
-      io.to(targetSocket).emit('call-answered', { answer });
-    }
+    if (targetSocket) io.to(targetSocket).emit('call-answered', { answer });
   });
 
   socket.on('ice-candidate', ({ to, candidate }) => {
     const targetSocket = onlineUsers.get(to);
-    if (targetSocket) {
-      io.to(targetSocket).emit('ice-candidate', { candidate });
-    }
+    if (targetSocket) io.to(targetSocket).emit('ice-candidate', { candidate });
   });
 
   socket.on('reject-call', ({ to }) => {
     const targetSocket = onlineUsers.get(to);
-    if (targetSocket) {
-      io.to(targetSocket).emit('call-rejected');
-    }
+    if (targetSocket) io.to(targetSocket).emit('call-rejected');
   });
 
   socket.on('end-call', ({ to }) => {
     const targetSocket = onlineUsers.get(to);
-    if (targetSocket) {
-      io.to(targetSocket).emit('call-ended');
-    }
+    if (targetSocket) io.to(targetSocket).emit('call-ended');
   });
 
   socket.on('disconnect', () => {
