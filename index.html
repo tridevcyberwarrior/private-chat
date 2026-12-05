@@ -26,7 +26,6 @@
     }
     .search-box input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.2); }
 
-    /* Search Results Dropdown */
     .search-results {
       position: absolute; top: 60px; left: 15px; right: 15px;
       background: #151515; border: 1px solid rgba(255,255,255,0.1);
@@ -61,81 +60,93 @@
 
     /* --- MAIN CHAT --- */
     .main-chat { flex: 1; display: flex; flex-direction: column; background: #0a0a0a; position: relative;}
-    .chat-header { padding: 20px; background: #0a0a0a; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px); }
-    .chat-header h3 { font-size: 18px; font-weight: 500; color: #fff; display: flex; align-items: center; gap: 10px; }
     
-    /* Status Dot */
-    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #666; display: inline-block; transition: 0.3s; }
-    .status-dot.online { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .chat-header { 
+      padding: 15px 20px; background: #0a0a0a; border-bottom: 1px solid rgba(255,255,255,0.05); 
+      display: flex; align-items: center; gap: 15px; backdrop-filter: blur(10px); 
+    }
+    
+    /* Avatar in header */
+    .header-avatar { 
+      width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0ea5e9); 
+      display: flex; justify-content: center; align-items: center; 
+      font-weight: bold; font-size: 18px; color: #000; 
+    }
+
+    .chat-header-info { display: flex; flex-direction: column; }
+    .chat-header h3 { font-size: 17px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+    
+    /* STATUS TEXT & DOT */
+    .status-container { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #666; transition: 0.3s; }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    
+    /* Status Colors */
+    .status-text { color: #888; } /* Offline text color */
+    .status-text.online { color: #38bdf8; } /* Online text color */
 
     #messages {
-      flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;
+      flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
       background: radial-gradient(circle at center, #111 0%, #050505 100%);
     }
     #messages::-webkit-scrollbar { width: 5px; }
     #messages::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
 
+    /* --- CHAT BUBBLES --- */
     #messages li { 
-      max-width: 75%; padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 1.5; 
-      position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; 
+      position: relative; animation: popIn 0.3s ease-out; 
+      display: flex; flex-direction: column;
     }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 
     #messages li.my-msg { align-self: flex-end; background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #fff; border-bottom-right-radius: 4px; }
     #messages li.their-msg { align-self: flex-start; background: #1a1a1a; color: #e2e8f0; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
     
-    .time { display: inline-block; font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 6px; margin-right: 5px; float: right; }
+    .msg-text { word-wrap: break-word; margin-bottom: 4px; }
+    .msg-media { max-width: 100%; border-radius: 8px; margin-bottom: 4px; }
+
+    /* --- TICKS & TIME ALIGNMENT --- */
+    .msg-footer { 
+      display: flex; justify-content: flex-end; align-items: center; gap: 4px; 
+      margin-top: 2px;
+    }
+    .time { font-size: 10px; color: rgba(255,255,255,0.6); }
     #messages li.my-msg .time { color: rgba(0,0,0,0.5); }
 
     /* Ticks */
-    .ticks { display: inline-block; font-size: 12px; margin-left: 5px; float: right; margin-top: 5px;}
-    .tick-sent { color: rgba(255,255,255,0.5); }
-    .tick-delivered { color: rgba(255,255,255,0.9); }
-    .tick-seen { color: #38bdf8; } /* Blue tick */
+    .ticks { display: flex; align-items: center; font-size: 12px; font-weight: bold; line-height: 1; }
+    .tick-sent { color: rgba(255,255,255,0.6); }
+    .tick-delivered { color: #fff; }
+    .tick-seen { color: #0f172a; } /* Blue tick */
 
     /* --- INPUT AREA --- */
-    .input-area { background: #0a0a0a; padding: 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); }
+    .input-area { background: #0a0a0a; padding: 15px 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); }
     input[type="text"] { 
-      flex: 1; padding: 16px 20px; background: #151515; border: 1px solid rgba(255,255,255,0.1); 
+      flex: 1; padding: 14px 20px; background: #151515; border: 1px solid rgba(255,255,255,0.1); 
       border-radius: 30px; color: white; outline: none; font-size: 15px; transition: 0.3s; font-family: 'Outfit';
     }
     input[type="text"]:focus { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.1); }
     
     input[type="file"] { display: none; }
-    .attach-btn { background: #151515; color: #888; padding: 15px; border-radius: 50%; cursor: pointer; font-size: 18px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
+    .attach-btn { background: #151515; color: #888; padding: 12px; border-radius: 50%; cursor: pointer; font-size: 18px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
     .attach-btn:hover { color: #38bdf8; border-color: #38bdf8; }
     
     button.send-btn { 
-      padding: 15px 25px; background: #38bdf8; color: #000; border: none; border-radius: 30px; 
+      padding: 14px 20px; background: #38bdf8; color: #000; border: none; border-radius: 30px; 
       font-weight: 700; cursor: pointer; transition: 0.3s; font-family: 'Outfit';
       box-shadow: 0 5px 15px rgba(56,189,248,0.3);
     }
     button.send-btn:hover { background: #fff; transform: translateY(-2px); }
 
-    img, video { max-width: 100%; border-radius: 12px; margin-top: 10px; }
-
-    .toast-notification {
-      position: absolute; top: 80px; right: 20px; left: 20px; background: rgba(20,20,20,0.95); border-left: 4px solid #38bdf8;
-      padding: 15px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-      color: #fff; z-index: 100; animation: slideIn 0.3s ease-out; cursor: pointer;
-      display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(10px);
-    }
-    .toast-notification strong { color: #38bdf8; font-size: 15px; }
-    .toast-notification span { font-size: 13px; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @keyframes slideIn { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    @keyframes fadeOut { to { opacity: 0; } }
-
-    .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 15px; color: #38bdf8; }
+    .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 5px; color: #38bdf8; }
 
     @media (max-width: 768px) {
       .sidebar { width: 100%; position: absolute; height: 100%; z-index: 10; }
       .main-chat { width: 100%; position: absolute; height: 100%; z-index: 20; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
       .main-chat.open { transform: translateX(0); }
       .back-btn { display: block; }
-      .input-area { padding: 15px; }
-      input[type="text"] { padding: 14px; }
-      button.send-btn { padding: 14px 20px; }
+      .header-avatar { display: none; } /* Mobile pe avatar nahi dikhega */
     }
   </style>
 </head>
@@ -158,14 +169,15 @@
 
   <div class="main-chat" id="mainChat">
     <div class="chat-header">
-      <div style="display:flex; align-items:center;">
-        <span class="back-btn" onclick="closeChatMobile()">←</span>
-        <div style="display:flex; flex-direction:column;">
-          <h3 id="chatWithName">Select a chat</h3>
+      <span class="back-btn" onclick="closeChatMobile()">←</span>
+      <div class="header-avatar" id="headerAvatar">?</div>
+      <div class="chat-header-info">
+        <h3 id="chatWithName">Select a chat</h3>
+        <div class="status-container">
+          <span class="status-dot" id="userStatusDot"></span>
+          <span class="status-text" id="statusLabel">offline</span>
         </div>
       </div>
-      <!-- Status Dot Yahan Hai -->
-      <div class="status-dot" id="userStatusDot"></div>
     </div>
     
     <ul id="messages">
@@ -185,7 +197,7 @@
     let socket, myUsername, currentChatUser = null;
     const unreadMessages = {}; 
     let searchTimeout;
-    const onlineUsers = new Set(); // Online users track karne ke liye
+    const onlineUsers = new Set(); 
 
     window.onload = () => {
       myUsername = localStorage.getItem('chatUser');
@@ -197,9 +209,7 @@
       socket.on('private message', (msg) => {
         if (currentChatUser === msg.from || msg.from === myUsername) {
           displayMessage(msg);
-          if (currentChatUser === msg.from) {
-             socket.emit('mark seen', { from: msg.from }); 
-          }
+          if (currentChatUser === msg.from) socket.emit('mark seen', { from: msg.from }); 
         } else {
           unreadMessages[msg.from] = true;
           loadRecentChats(); 
@@ -209,25 +219,40 @@
       socket.on('messages seen', ({ by }) => {
         document.querySelectorAll(`.my-msg`).forEach(el => {
           const tick = el.querySelector('.ticks');
-          if(tick) { tick.className = 'ticks tick-seen'; tick.innerHTML = '✓✓'; }
+          if(tick) { 
+            tick.className = 'ticks tick-seen'; 
+            tick.innerHTML = '✓✓'; 
+          }
         });
       });
 
-      // STATUS UPDATE LOGIC
+      // STATUS LOGIC UPDATE
       socket.on('user status', ({ username, status }) => {
-        if (status === 'online') onlineUsers.add(username);
-        else onlineUsers.delete(username);
-        
-        if (currentChatUser === username) updateStatusDot();
+        if (status === 'online') {
+          onlineUsers.add(username);
+        } else {
+          onlineUsers.delete(username);
+        }
+        if (currentChatUser === username) updateStatusUI();
       });
 
       loadRecentChats();
     }
 
-    function updateStatusDot() {
+    // NAYA: Update Status UI Function
+    function updateStatusUI() {
       const dot = document.getElementById('userStatusDot');
-      if (onlineUsers.has(currentChatUser)) dot.classList.add('online');
-      else dot.classList.remove('online');
+      const label = document.getElementById('statusLabel');
+      
+      if (onlineUsers.has(currentChatUser)) {
+        dot.classList.add('online');
+        label.classList.add('online');
+        label.innerText = 'online';
+      } else {
+        dot.classList.remove('online');
+        label.classList.remove('online');
+        label.innerText = 'offline';
+      }
     }
 
     function logout() {
@@ -296,12 +321,14 @@
     async function openChat(username) {
       currentChatUser = username;
       delete unreadMessages[username]; 
+      
       document.getElementById('chatWithName').innerText = username;
+      document.getElementById('headerAvatar').innerText = username.charAt(0).toUpperCase();
       document.getElementById('inputArea').style.display = 'flex';
       document.getElementById('messages').innerHTML = '';
       document.getElementById('mainChat').classList.add('open');
       
-      updateStatusDot(); // Status check karo
+      updateStatusUI(); // Chat khulte hi status check karo
       loadChatHistory(username);
       loadRecentChats(); 
       
@@ -342,12 +369,12 @@
         li.classList.add('their-msg');
       }
       
-      let html = `<div>${text || ''}</div>`;
-      if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
-      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
+      let html = `<div class="msg-text">${text || ''}</div>`;
+      if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}" class="msg-media">`;
+      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}" class="msg-media"></video>`;
       
       const timeStr = new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      html += `<span class="time">${timeStr}</span> ${tickHtml}`;
+      html += `<div class="msg-footer"><span class="time">${timeStr}</span> ${tickHtml}</div>`;
       
       li.innerHTML = html;
       msgContainer.appendChild(li);
