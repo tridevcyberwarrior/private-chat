@@ -3,128 +3,266 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Dashboard | TridevChat</title>
+  <title>TridevChat | Secure Messenger</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Outfit', sans-serif; background: #050505; color: #e2e8f0; height: 100vh; display: flex; overflow: hidden; }
-
-    .sidebar { width: 360px; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; position: relative; }
-    .sidebar-header { padding: 20px; background: #0a0a0a; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .sidebar-header h3 { color: #38bdf8; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
-    .welcome-text { padding: 10px 20px 0; font-size: 13px; color: #888; letter-spacing: 0.5px; }
-    .welcome-text span { color: #fff; font-weight: 600; font-size: 15px; }
-
-    .search-box { padding: 15px; position: relative; }
-    .search-box input { width: 100%; padding: 12px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; color: white; outline: none; transition: 0.3s; font-family: 'Outfit'; }
-    .search-box input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.2); }
-
-    .search-results { position: absolute; top: 60px; left: 15px; right: 15px; background: #151515; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-height: 250px; overflow-y: auto; z-index: 50; display: none; }
-    .search-results.active { display: block; }
-    .search-result-item { padding: 12px 20px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 10px; font-size: 14px; color: #fff; }
-    .search-result-item:hover { background: rgba(56,189,248,0.1); }
-    .search-result-item::before { content: '👤'; font-size: 16px; }
-
-    .chat-list { flex: 1; overflow-y: auto; padding: 10px; }
-    .chat-list::-webkit-scrollbar { width: 5px; }
-    .chat-list::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
-
-    .chat-item { padding: 15px; border-radius: 12px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; position: relative; margin-bottom: 5px;}
-    .chat-item:hover, .chat-item.active { background: rgba(255,255,255,0.05); }
-    .chat-item .name { font-weight: 500; font-size: 16px; color: #fff; margin-bottom: 4px; }
-    .chat-item .last-msg { font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     
-    /* Unread Badge */
-    .unread-badge { background: #00a884; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 10px; position: absolute; right: 15px; top: 20px; display: none; }
-    .chat-item.has-unread .unread-badge { display: block; }
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: #0e1621; /* Telegram Dark Blue */
+      color: #ffffff; 
+      height: 100vh; 
+      display: flex; 
+      overflow: hidden; 
+    }
 
-    .logout-btn { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; font-weight: 600; font-family: 'Outfit'; }
+    /* --- CUSTOM SCROLLBAR --- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+    /* --- LEFT SIDEBAR (Chats) --- */
+    .sidebar { 
+      width: 380px; 
+      background: #17212b; /* Telegram Sidebar Dark */
+      border-right: 1px solid rgba(255,255,255,0.05); 
+      display: flex; flex-direction: column; 
+      position: relative;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+
+    .sidebar-header { 
+      padding: 20px; 
+      display: flex; justify-content: space-between; align-items: center; 
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .user-profile { display: flex; align-items: center; gap: 12px; }
+    .avatar { 
+      width: 40px; height: 40px; border-radius: 50%; 
+      background: linear-gradient(135deg, #2AABEE, #229ED9); 
+      display: flex; justify-content: center; align-items: center; 
+      font-weight: bold; font-size: 18px; color: #fff;
+      box-shadow: 0 4px 10px rgba(42, 171, 238, 0.3);
+    }
+    .user-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+    .user-info p { font-size: 12px; color: #7f91a4; }
+
+    .logout-btn { 
+      background: rgba(239, 68, 68, 0.1); color: #ef4444; 
+      border: none; padding: 8px 12px; border-radius: 8px; 
+      cursor: pointer; font-size: 12px; font-weight: 600; 
+      transition: 0.2s;
+    }
     .logout-btn:hover { background: #ef4444; color: #fff; }
 
-    .main-chat { flex: 1; display: flex; flex-direction: column; background: #0a0a0a; position: relative;}
-    .chat-header { padding: 20px; background: #0a0a0a; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px); }
-    .chat-header h3 { font-size: 18px; font-weight: 500; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .search-box { padding: 10px 20px; }
+    .search-box input { 
+      width: 100%; padding: 12px 20px; 
+      background: #242f3d; border: none; border-radius: 20px; 
+      color: white; outline: none; transition: 0.3s; font-family: 'Inter';
+    }
+    .search-box input::placeholder { color: #7f91a4; }
+    .search-box input:focus { background: #2b394a; box-shadow: 0 0 0 2px #2AABEE; }
+
+    /* Search Results Dropdown */
+    .search-results { 
+      position: absolute; top: 130px; left: 20px; right: 20px; 
+      background: #242f3d; border-radius: 12px; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
+      max-height: 250px; overflow-y: auto; z-index: 50; display: none; 
+    }
+    .search-results.active { display: block; }
+    .search-result-item { 
+      padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; 
+      font-size: 14px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.05); 
+    }
+    .search-result-item:hover { background: #2b394a; }
+
+    .chat-list { flex: 1; overflow-y: auto; }
+    .chat-item { 
+      padding: 12px 20px; display: flex; align-items: center; gap: 15px; 
+      cursor: pointer; transition: 0.2s; position: relative; 
+    }
+    .chat-item:hover, .chat-item.active { background: #202b36; }
     
-    /* Status Dot */
-    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #666; display: inline-block; transition: 0.3s; }
-    .status-dot.online { background: #10b981; box-shadow: 0 0 10px #10b981; }
-
-    #messages { flex: 1; list-style: none; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background: radial-gradient(circle at center, #111 0%, #050505 100%); }
-    #messages::-webkit-scrollbar { width: 5px; }
-    #messages::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
-
-    #messages li { max-width: 75%; padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 1.5; position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
-
-    #messages li.my-msg { align-self: flex-end; background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #fff; border-bottom-right-radius: 4px; }
-    #messages li.their-msg { align-self: flex-start; background: #1a1a1a; color: #e2e8f0; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+    .chat-item .chat-avatar { 
+      width: 50px; height: 50px; border-radius: 50%; 
+      background: #2b394a; display: flex; justify-content: center; align-items: center; 
+      font-weight: bold; font-size: 20px; color: #2AABEE;
+    }
+    .chat-item .chat-details { flex: 1; overflow: hidden; }
+    .chat-item .name { font-weight: 600; font-size: 15px; margin-bottom: 4px; color: #fff; }
+    .chat-item .last-msg { font-size: 13px; color: #7f91a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     
-    .time { display: inline-block; font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 6px; margin-right: 5px; float: right; }
-    #messages li.my-msg .time { color: rgba(0,0,0,0.5); }
+    .chat-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .chat-time { font-size: 11px; color: #7f91a4; }
+    
+    .unread-badge { 
+      background: #2AABEE; color: #fff; font-size: 11px; font-weight: bold; 
+      padding: 2px 7px; border-radius: 10px; display: none; 
+    }
+    .chat-item.has-unread .unread-badge { display: block; }
 
+    /* --- RIGHT CHAT AREA --- */
+    .main-chat { 
+      flex: 1; display: flex; flex-direction: column; 
+      background: #0e1621 url('https://web.telegram.org/a/chat-bg-pattern-light.ee148af169a6d4f47a83.png') repeat;
+      background-size: 400px;
+      position: relative;
+    }
+    
+    .chat-header { 
+      padding: 15px 25px; background: #17212b; 
+      display: flex; justify-content: space-between; align-items: center; 
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 5;
+    }
+    .chat-header-info { display: flex; flex-direction: column; }
+    .chat-header h3 { font-size: 16px; font-weight: 600; }
+    
+    .status-dot { 
+      width: 8px; height: 8px; border-radius: 50%; background: #7f91a4; 
+      display: inline-block; margin-right: 6px; transition: 0.3s; 
+    }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-text { font-size: 12px; color: #7f91a4; display: flex; align-items: center; }
+
+    #messages { 
+      flex: 1; list-style: none; padding: 20px; overflow-y: auto; 
+      display: flex; flex-direction: column; gap: 8px; 
+    }
+
+    /* MESSAGE BUBBLES - TELEGRAM STYLE */
+    #messages li { 
+      max-width: 75%; padding: 10px 14px; border-radius: 12px; 
+      font-size: 15px; line-height: 1.4; position: relative; 
+      animation: scaleIn 0.2s ease-out; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column;
+    }
+    
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+    /* Meri Message (Right) */
+    #messages li.my-msg { 
+      align-self: flex-end; 
+      background: #2b5278; /* Telegram Blue */
+      color: #fff; 
+      border-bottom-right-radius: 4px; 
+    }
+    
+    /* Dost ki Message (Left) */
+    #messages li.their-msg { 
+      align-self: flex-start; 
+      background: #182533; 
+      color: #fff; 
+      border-bottom-left-radius: 4px; 
+    }
+
+    .msg-text { word-wrap: break-word; }
+    .msg-media { max-width: 100%; border-radius: 8px; margin-top: 8px; }
+
+    .msg-footer { 
+      display: flex; justify-content: flex-end; align-items: center; gap: 5px; 
+      margin-top: 4px; 
+    }
+    .time { font-size: 11px; color: #7f91a4; }
+    
     /* Ticks */
-    .ticks { display: inline-block; font-size: 12px; margin-left: 5px; float: right; margin-top: 5px;}
-    .tick-sent { color: rgba(255,255,255,0.5); }
-    .tick-delivered { color: rgba(255,255,255,0.9); }
-    .tick-seen { color: #38bdf8; } /* Blue tick */
+    .ticks { font-size: 12px; font-weight: bold; }
+    .tick-sent { color: #7f91a4; }
+    .tick-delivered { color: #7f91a4; }
+    .tick-seen { color: #2AABEE; } /* Blue tick */
 
-    .input-area { background: #0a0a0a; padding: 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); }
-    input[type="text"] { flex: 1; padding: 16px 20px; background: #151515; border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: white; outline: none; font-size: 15px; transition: 0.3s; font-family: 'Outfit'; }
-    input[type="text"]:focus { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.1); }
+    /* --- INPUT AREA --- */
+    .input-area { 
+      background: #17212b; padding: 15px 20px; 
+      display: flex; gap: 15px; align-items: center; 
+    }
     
-    input[type="file"] { display: none; }
-    .attach-btn { background: #151515; color: #888; padding: 15px; border-radius: 50%; cursor: pointer; font-size: 18px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
-    .attach-btn:hover { color: #38bdf8; border-color: #38bdf8; }
-    button.send-btn { padding: 15px 25px; background: #38bdf8; color: #000; border: none; border-radius: 30px; font-weight: 700; cursor: pointer; transition: 0.3s; font-family: 'Outfit'; box-shadow: 0 5px 15px rgba(56,189,248,0.3); }
-    button.send-btn:hover { background: #fff; transform: translateY(-2px); }
+    .attach-btn { 
+      background: transparent; color: #7f91a4; font-size: 24px; 
+      cursor: pointer; transition: 0.2s; display: flex; align-items: center;
+    }
+    .attach-btn:hover { color: #2AABEE; }
 
-    img, video { max-width: 100%; border-radius: 12px; margin-top: 10px; }
-    .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 15px; color: #38bdf8; }
+    input[type="text"] { 
+      flex: 1; padding: 14px 20px; background: #242f3d; 
+      border: none; border-radius: 20px; color: white; 
+      outline: none; font-size: 15px; font-family: 'Inter'; 
+      transition: 0.3s;
+    }
+    input[type="text"]:focus { background: #2b394a; }
 
+    button.send-btn { 
+      background: #2AABEE; color: #fff; border: none; 
+      width: 45px; height: 45px; border-radius: 50%; 
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; transition: 0.2s; font-size: 20px;
+      box-shadow: 0 4px 10px rgba(42, 171, 238, 0.3);
+    }
+    button.send-btn:hover { background: #229ED9; transform: scale(1.05); }
+
+    .back-btn { display: none; cursor: pointer; font-size: 24px; margin-right: 15px; color: #7f91a4; }
+
+    /* --- MOBILE RESPONSIVE --- */
     @media (max-width: 768px) {
-      .sidebar { width: 100%; position: absolute; height: 100%; z-index: 10; }
-      .main-chat { width: 100%; position: absolute; height: 100%; z-index: 20; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+      .sidebar { width: 100%; position: absolute; height: 100%; z-index: 20; }
+      .main-chat { width: 100%; position: absolute; height: 100%; z-index: 30; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
       .main-chat.open { transform: translateX(0); }
       .back-btn { display: block; }
-      .input-area { padding: 15px; }
+      .input-area { padding: 10px; }
+      input[type="text"] { padding: 12px 15px; }
     }
   </style>
 </head>
 <body>
+
+  <!-- SIDEBAR (Recent Chats) -->
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <h3>Messages</h3>
+      <div class="user-profile">
+        <div class="avatar" id="myAvatar">T</div>
+        <div class="user-info">
+          <h3 id="myNameDisplay">Loading...</h3>
+          <p>online</p>
+        </div>
+      </div>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
-    <div class="welcome-text">Welcome, <span id="welcomeName"></span> 👋</div>
+
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search users..." autocomplete="off" oninput="debounceSearch()" onblur="hideSearchResults()">
+      <input type="text" id="searchInput" placeholder="Search messages or users..." autocomplete="off" oninput="debounceSearch()" onblur="hideSearchResults()">
       <div class="search-results" id="searchResults"></div>
     </div>
+
     <div class="chat-list" id="chatList"></div>
   </div>
 
+  <!-- MAIN CHAT -->
   <div class="main-chat" id="mainChat">
     <div class="chat-header">
       <div style="display:flex; align-items:center;">
         <span class="back-btn" onclick="closeChatMobile()">←</span>
-        <div style="display:flex; flex-direction:column;">
+        <div class="chat-header-info">
           <h3 id="chatWithName">Select a chat</h3>
+          <div class="status-text" id="statusText"><span class="status-dot" id="userStatusDot"></span><span id="statusLabel">offline</span></div>
         </div>
       </div>
-      <div class="status-dot" id="userStatusDot"></div>
     </div>
     
     <ul id="messages">
-      <div style="text-align:center; color:#666; margin-top:50px; font-size: 14px;">Select a chat to start messaging</div>
+      <div style="text-align:center; color:#7f91a4; margin-top:50px; font-size: 14px; background: rgba(0,0,0,0.5); padding: 10px 20px; border-radius: 20px; align-self: center;">Select a chat to start messaging</div>
     </ul>
     
     <div class="input-area" id="inputArea" style="display:none;">
       <label for="fileInput" class="attach-btn">📎</label>
-      <input type="file" id="fileInput" accept="image/*,video/*" onchange="showFileName()" />
-      <input type="text" id="msgInput" placeholder="Type a message..." onkeypress="handleEnter(event)" />
-      <button class="send-btn" onclick="sendMessage()">Send</button>
+      <input type="file" id="fileInput" accept="image/*,video/*" onchange="showFileName()" style="display:none;" />
+      <input type="text" id="msgInput" placeholder="Write a message..." onkeypress="handleEnter(event)" />
+      <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
   </div>
 
@@ -138,16 +276,17 @@
     window.onload = () => {
       myUsername = localStorage.getItem('chatUser');
       if (!myUsername) return window.location.href = '/'; 
-      document.getElementById('welcomeName').innerText = myUsername;
+      
+      // Set avatar letter & name
+      document.getElementById('myNameDisplay').innerText = myUsername;
+      document.getElementById('myAvatar').innerText = myUsername.charAt(0).toUpperCase();
 
       socket = io({ auth: { username: myUsername } });
       
       socket.on('private message', (msg) => {
         if (currentChatUser === msg.from || msg.from === myUsername) {
           displayMessage(msg);
-          if (currentChatUser === msg.from) {
-             socket.emit('mark seen', { from: msg.from }); // Seen mark karo agar chat khuli hai
-          }
+          if (currentChatUser === msg.from) socket.emit('mark seen', { from: msg.from });
         } else {
           unreadMessages[msg.from] = true;
           loadRecentChats(); 
@@ -164,17 +303,24 @@
       socket.on('user status', ({ username, status }) => {
         if (status === 'online') onlineUsers.add(username);
         else onlineUsers.delete(username);
-        
-        if (currentChatUser === username) updateStatusDot();
+        if (currentChatUser === username) updateStatus();
       });
 
       loadRecentChats();
     }
 
-    function updateStatusDot() {
+    function updateStatus() {
       const dot = document.getElementById('userStatusDot');
-      if (onlineUsers.has(currentChatUser)) dot.classList.add('online');
-      else dot.classList.remove('online');
+      const label = document.getElementById('statusLabel');
+      if (onlineUsers.has(currentChatUser)) {
+        dot.classList.add('online');
+        label.innerText = 'online';
+        label.style.color = '#2AABEE';
+      } else {
+        dot.classList.remove('online');
+        label.innerText = 'offline';
+        label.style.color = '#7f91a4';
+      }
     }
 
     function logout() {
@@ -193,13 +339,13 @@
           const res = await fetch(`/api/search-users/${query}`);
           const users = await res.json();
           resultsBox.innerHTML = '';
-          if (users.length === 0) resultsBox.innerHTML = `<div class="search-result-item" style="cursor:default; color:#666;">No users found</div>`;
+          if (users.length === 0) resultsBox.innerHTML = `<div class="search-result-item" style="cursor:default; color:#7f91a4;">No users found</div>`;
           else {
             users.forEach(user => {
               if (user.username === myUsername) return; 
               const div = document.createElement('div');
               div.className = 'search-result-item';
-              div.innerText = user.username;
+              div.innerHTML = `<div style="width:30px;height:30px;border-radius:50%;background:#2AABEE;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;">${user.username.charAt(0).toUpperCase()}</div> ${user.username}`;
               div.onmousedown = (e) => { 
                 e.preventDefault(); openChat(user.username);
                 resultsBox.classList.remove('active');
@@ -223,17 +369,31 @@
         chatList.innerHTML = '';
         
         if (chats.length === 0) {
-          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#666; font-size:13px;">No recent chats.</div>`;
+          chatList.innerHTML = `<div style="padding:20px; text-align:center; color:#7f91a4; font-size:13px;">No recent chats.</div>`;
         }
         
         chats.forEach(chat => {
           const div = document.createElement('div');
           div.className = `chat-item ${currentChatUser === chat.username ? 'active' : ''} ${chat.unreadCount > 0 ? 'has-unread' : ''}`;
           div.onclick = () => openChat(chat.username);
+          
+          // Time format
+          let timeStr = '';
+          if(chat.time) {
+             const d = new Date(chat.time);
+             timeStr = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          }
+
           div.innerHTML = `
-            <div class="name">${chat.username}</div>
-            <div class="last-msg">${chat.lastMessage}</div>
-            <div class="unread-badge">${chat.unreadCount}</div>
+            <div class="chat-avatar">${chat.username.charAt(0).toUpperCase()}</div>
+            <div class="chat-details">
+              <div class="name">${chat.username}</div>
+              <div class="last-msg">${chat.lastMessage}</div>
+            </div>
+            <div class="chat-meta">
+              <div class="chat-time">${timeStr}</div>
+              <div class="unread-badge">${chat.unreadCount}</div>
+            </div>
           `;
           chatList.appendChild(div);
         });
@@ -248,7 +408,7 @@
       document.getElementById('messages').innerHTML = '';
       document.getElementById('mainChat').classList.add('open');
       
-      updateStatusDot();
+      updateStatus();
       loadChatHistory(username);
       loadRecentChats(); 
       
@@ -266,7 +426,7 @@
         const res = await fetch(`/api/chat/${myUsername}/${to}`);
         const messages = await res.json();
         if (messages.length === 0) {
-          msgContainer.innerHTML = `<div style="text-align:center; color:#666; margin-top:20px;">No messages yet. Say hi!</div>`;
+          msgContainer.innerHTML = `<div style="text-align:center; color:#7f91a4; margin-top:20px;">No messages yet. Say hi!</div>`;
           return;
         }
         messages.forEach(msg => displayMessage(msg));
@@ -289,12 +449,12 @@
         li.classList.add('their-msg');
       }
       
-      let html = `<div>${text || ''}</div>`;
-      if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}">`;
-      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}"></video>`;
+      let html = `<div class="msg-text">${text || ''}</div>`;
+      if (fileUrl && fileType === 'image') html += `<img src="${fileUrl}" class="msg-media">`;
+      if (fileUrl && fileType === 'video') html += `<video controls src="${fileUrl}" class="msg-media"></video>`;
       
       const timeStr = new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      html += `<span class="time">${timeStr}</span> ${tickHtml}`;
+      html += `<div class="msg-footer"><span class="time">${timeStr}</span> ${tickHtml}</div>`;
       
       li.innerHTML = html;
       msgContainer.appendChild(li);
