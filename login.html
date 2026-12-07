@@ -11,15 +11,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --green: #25D366;
-      --green-dark: #128C7E;
-      --green-light: #34B7F1;
-      --bg: #0a0e13;
-      --panel: #111b21;
-      --panel-2: #1a2630;
-      --text: #e9edef;
-      --muted: #8696a0;
-      --border: rgba(255,255,255,0.08);
+      --blue: #2AABEE;
+      --blue-dark: #1E88D0;
+      --blue-light: #60C2FF;
+      --bg: #f0f4f8; /* Light theme jaisa screenshot me hai */
+      --panel: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: rgba(0,0,0,0.05);
     }
 
     html, body {
@@ -38,36 +37,29 @@
     .bg-grid {
       position: absolute; inset: 0;
       background-image:
-        linear-gradient(rgba(37, 211, 102, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(37, 211, 102, 0.04) 1px, transparent 1px);
+        linear-gradient(rgba(42, 171, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(42, 171, 238, 0.04) 1px, transparent 1px);
       background-size: 40px 40px;
       mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
       -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
     }
     .orb {
-      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.5;
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.4;
     }
     .orb-1 {
       width: 500px; height: 500px;
-      background: radial-gradient(circle, rgba(37, 211, 102, 0.5), transparent 70%);
+      background: radial-gradient(circle, rgba(42, 171, 238, 0.4), transparent 70%);
       top: -180px; left: -180px;
       animation: float1 12s ease-in-out infinite alternate;
     }
     .orb-2 {
       width: 400px; height: 400px;
-      background: radial-gradient(circle, rgba(52, 183, 241, 0.4), transparent 70%);
+      background: radial-gradient(circle, rgba(96, 194, 255, 0.3), transparent 70%);
       bottom: -140px; right: -140px;
       animation: float2 14s ease-in-out infinite alternate;
     }
-    .orb-3 {
-      width: 300px; height: 300px;
-      background: radial-gradient(circle, rgba(37, 211, 102, 0.25), transparent 70%);
-      top: 50%; left: 50%; transform: translate(-50%, -50%);
-      animation: pulse 6s ease-in-out infinite;
-    }
     @keyframes float1 { to { transform: translate(80px, 80px) scale(1.15); } }
     @keyframes float2 { to { transform: translate(-60px, -60px) scale(1.1); } }
-    @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.6; } }
 
     /* --- Container --- */
     .wrap {
@@ -79,78 +71,55 @@
 
     .card {
       width: 100%; max-width: 420px;
-      background: rgba(17, 27, 33, 0.75);
+      background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(30px) saturate(180%);
       -webkit-backdrop-filter: blur(30px) saturate(180%);
-      border: 1px solid var(--border);
-      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 32px;
       padding: 40px 32px 36px;
       box-shadow:
-        0 30px 80px rgba(0,0,0,0.6),
-        0 0 0 1px rgba(37, 211, 102, 0.1),
-        inset 0 1px 0 rgba(255,255,255,0.05);
+        0 30px 80px rgba(42, 171, 238, 0.15),
+        inset 0 1px 0 rgba(255,255,255,0.5);
       animation: cardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1);
       position: relative;
       overflow: hidden;
-    }
-    .card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, transparent, var(--green), transparent);
-      opacity: 0.8;
     }
     @keyframes cardIn {
       from { opacity: 0; transform: translateY(30px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* --- Logo --- */
+    /* --- NEW LOGO DESIGN --- */
     .logo-wrap {
       display: flex; flex-direction: column; align-items: center;
-      margin-bottom: 28px;
+      margin-bottom: 30px;
     }
-    .logo-icon {
-      width: 72px; height: 72px;
-      border-radius: 22px;
-      background: linear-gradient(135deg, var(--green), var(--green-dark));
+    .logo-icon-container {
+      width: 110px; height: 110px;
+      border-radius: 28px;
+      background: #fff;
       display: flex; justify-content: center; align-items: center;
-      box-shadow: 0 12px 30px rgba(37, 211, 102, 0.4), inset 0 1px 0 rgba(255,255,255,0.2);
-      margin-bottom: 16px;
-      animation: logoFloat 4s ease-in-out infinite;
+      box-shadow: 0 10px 30px rgba(42, 171, 238, 0.2);
+      margin-bottom: 12px;
       position: relative;
     }
-    .logo-icon::after {
-      content: ''; position: absolute; inset: -4px;
-      border-radius: 26px;
-      background: linear-gradient(135deg, var(--green), transparent);
-      opacity: 0.3; filter: blur(12px); z-index: -1;
+    /* Logo ko SVG se banaya hai taaki clear rahe */
+    .logo-icon-container svg {
+      width: 80px; height: 80px;
     }
-    .logo-icon svg { width: 40px; height: 40px; }
-    @keyframes logoFloat {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(-3deg); }
+    .brand-name {
+      font-size: 26px; font-weight: 800; letter-spacing: -0.5px;
+      color: #1e293b;
+      display: flex; align-items: center; gap: 2px;
     }
-    .logo-text {
-      font-size: 28px; font-weight: 800; letter-spacing: 1px;
-      color: #fff;
-    }
-    .logo-text span {
-      background: linear-gradient(90deg, var(--green), var(--green-light));
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .logo-sub {
-      font-size: 12px; color: var(--muted);
-      letter-spacing: 2px; text-transform: uppercase;
-      margin-top: 6px; font-weight: 400;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .logo-sub::before, .logo-sub::after {
-      content: ''; width: 20px; height: 1px; background: var(--border);
-    }
+    .brand-name .tr { color: #1e293b; }
+    .brand-name .i { color: #f59e0b; } /* Orange 'i' */
+    .brand-name .dev { color: #1e293b; }
+    .brand-name .chat { color: #2AABEE; }
 
     /* --- Tabs --- */
     .tabs {
-      display: flex; background: var(--panel-2);
+      display: flex; background: #f1f5f9;
       border-radius: 14px; padding: 4px;
       margin-bottom: 24px;
       position: relative;
@@ -158,10 +127,10 @@
     .tab-indicator {
       position: absolute; top: 4px; bottom: 4px;
       width: calc(50% - 4px);
-      background: linear-gradient(135deg, var(--green), var(--green-dark));
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
       border-radius: 10px;
       transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+      box-shadow: 0 4px 12px rgba(42, 171, 238, 0.3);
     }
     .tab {
       flex: 1; padding: 11px; text-align: center;
@@ -171,7 +140,7 @@
       transition: color 0.3s;
       user-select: none;
     }
-    .tab.active { color: #000; }
+    .tab.active { color: #fff; }
 
     /* --- Form --- */
     #msg {
@@ -181,7 +150,7 @@
       transition: all 0.3s;
     }
     #msg.error { color: #ef4444; }
-    #msg.success { color: var(--green); }
+    #msg.success { color: #10b981; }
 
     .field {
       position: relative; margin-bottom: 16px;
@@ -189,7 +158,7 @@
     .field input {
       width: 100%;
       padding: 18px 16px 18px 48px;
-      background: var(--panel-2);
+      background: #f8fafc;
       border: 1.5px solid transparent;
       border-radius: 14px;
       color: var(--text);
@@ -200,9 +169,9 @@
     }
     .field input::placeholder { color: transparent; }
     .field input:focus {
-      border-color: var(--green);
-      background: rgba(37, 211, 102, 0.05);
-      box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.1);
+      border-color: var(--blue);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(42, 171, 238, 0.1);
     }
     .field label {
       position: absolute; left: 48px; top: 50%;
@@ -217,8 +186,8 @@
     .field input:not(:placeholder-shown) + label {
       top: 0; left: 44px;
       font-size: 11px; font-weight: 600;
-      color: var(--green);
-      background: var(--panel);
+      color: var(--blue);
+      background: #fff;
       transform: translateY(-50%);
     }
     .field-icon {
@@ -229,7 +198,7 @@
       pointer-events: none;
       display: flex;
     }
-    .field input:focus ~ .field-icon { color: var(--green); }
+    .field input:focus ~ .field-icon { color: var(--blue); }
     .toggle-pass {
       position: absolute; right: 14px; top: 50%;
       transform: translateY(-50%);
@@ -238,13 +207,13 @@
       display: flex; align-items: center;
       transition: color 0.2s;
     }
-    .toggle-pass:hover { color: var(--green); }
+    .toggle-pass:hover { color: var(--blue); }
 
     /* --- Submit Button --- */
     .submit-btn {
       width: 100%; padding: 16px;
-      background: linear-gradient(135deg, var(--green), var(--green-dark));
-      color: #000;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #fff;
       border: none; border-radius: 14px;
       font-size: 15px; font-weight: 700;
       font-family: 'Outfit', sans-serif;
@@ -254,11 +223,11 @@
       transition: all 0.25s;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.3);
+      box-shadow: 0 8px 24px rgba(42, 171, 238, 0.3);
     }
     .submit-btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(37, 211, 102, 0.45);
+      box-shadow: 0 12px 32px rgba(42, 171, 238, 0.4);
     }
     .submit-btn:active:not(:disabled) { transform: translateY(0); }
     .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
@@ -268,8 +237,8 @@
       position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -50%);
       width: 20px; height: 20px;
-      border: 2.5px solid rgba(0,0,0,0.25);
-      border-top-color: #000;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
       border-radius: 50%;
       opacity: 0;
       animation: spin 0.8s linear infinite;
@@ -289,9 +258,9 @@
 
     @media (max-width: 480px) {
       .card { padding: 32px 24px 28px; border-radius: 24px; }
-      .logo-text { font-size: 24px; }
-      .logo-icon { width: 64px; height: 64px; border-radius: 20px; }
-      .logo-icon svg { width: 34px; height: 34px; }
+      .logo-icon-container { width: 90px; height: 90px; }
+      .logo-icon-container svg { width: 65px; height: 65px; }
+      .brand-name { font-size: 22px; }
     }
   </style>
 </head>
@@ -301,21 +270,35 @@
     <div class="bg-grid"></div>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
   </div>
 
   <div class="wrap">
     <div class="card">
 
+      <!-- NEW LOGO SECTION -->
       <div class="logo-wrap">
-        <div class="logo-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" fill="#fff"/>
-            <path d="M7 9h10M7 13h7" stroke="#25D366" stroke-width="2" stroke-linecap="round"/>
+        <div class="logo-icon-container">
+          <!-- SVG recreating the gear + code chat bubble -->
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer Bubble -->
+            <path d="M50 10C27.9 10 10 27.9 10 50C10 58.1 12.4 65.7 16.5 72L10 90L28.5 83.5C34.6 87.6 42 90 50 90C72.1 90 90 72.1 90 50C90 27.9 72.1 10 50 10Z" fill="url(#bubbleGrad)" stroke="#fff" stroke-width="3"/>
+            <!-- Gear Icon -->
+            <path d="M38 48C38 42.5 42.5 38 48 38C53.5 38 58 42.5 58 48C58 53.5 53.5 58 48 58C42.5 58 38 53.5 38 48Z" stroke="#fff" stroke-width="3" fill="none"/>
+            <path d="M48 32V36M48 60V64M32 48H36M60 48H64M36.7 36.7L39.5 39.5M56.5 56.5L59.3 59.3M36.7 59.3L39.5 56.5M56.5 39.5L59.3 36.7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <!-- Code Brackets -->
+            <path d="M42 43L37 48L42 53" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M54 43L59 48L54 53" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="bubbleGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60C2FF"/>
+                <stop offset="1" stop-color="#2AABEE"/>
+              </linearGradient>
+            </defs>
           </svg>
         </div>
-        <div class="logo-text">TRIDEV<span>CHAT</span></div>
-        <div class="logo-sub">End-to-End Encrypted</div>
+        <div class="brand-name">
+          <span class="tr">TR</span><span class="i">!</span><span class="dev">DEV</span><span class="chat">CHAT</span>
+        </div>
       </div>
 
       <div class="tabs">
