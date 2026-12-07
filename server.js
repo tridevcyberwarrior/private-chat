@@ -102,11 +102,10 @@ app.post('/api/status', upload.single('statusFile'), async (req, res) => {
 
     const type = req.file.mimetype.startsWith('image') ? 'image' : 'video';
 
-    // 🔥 Video duration validation (max 60 sec)
+    // Video duration validation (max 60 sec)
     if (type === 'video') {
       let duration = req.file.duration;
 
-      // Fallback: Cloudinary se duration nikaalo agar req.file.duration undefined ho
       if (duration === undefined || duration === null) {
         try {
           const info = await cloudinary.api.resource(req.file.filename, { resource_type: 'video' });
@@ -155,6 +154,33 @@ app.get('/api/status', async (req, res) => {
 
     res.json(Object.values(groupedStatuses));
   } catch (err) { res.status(500).json({ error: "Error fetching status" }); }
+});
+
+// --- DELETE STATUS ---
+app.delete('/api/status/:id', async (req, res) => {
+  try {
+    const status = await Status.findById(req.params.id);
+    if (!status) return res.status(404).json({ error: "Status not found" });
+
+    // Cloudinary se file delete karo
+    try {
+      const urlParts = status.contentUrl.split('/');
+      const filenameWithExt = urlParts[urlParts.length - 1];
+      const folder = urlParts[urlParts.length - 2];
+      const publicId = `${folder}/${filenameWithExt.split('.')[0]}`;
+      await cloudinary.uploader.destroy(publicId, {
+        resource_type: status.type === 'video' ? 'video' : 'image'
+      });
+    } catch (delErr) {
+      console.error("Cloudinary delete failed:", delErr);
+    }
+
+    await Status.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error("STATUS DELETE ERROR:", err);
+    res.status(500).json({ error: "Error deleting status" });
+  }
 });
 
 // --- MESSAGES & CHATS ---
