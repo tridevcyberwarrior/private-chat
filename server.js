@@ -50,7 +50,7 @@ const upload = multer({ storage: storage });
 // --- UPLOAD ROUTE ---
 app.post('/upload', upload.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
-  const fileUrl = req.file.path; 
+  const fileUrl = req.file.path;
   const type = req.file.mimetype.startsWith('image') ? 'image' : 'video';
   res.json({ url: fileUrl, type });
 });
@@ -99,8 +99,33 @@ app.post('/api/status', upload.single('statusFile'), async (req, res) => {
   try {
     const { username } = req.body;
     if (!req.file) return res.status(400).json({ error: "No file uploaded or Cloudinary error" });
-    
+
     const type = req.file.mimetype.startsWith('image') ? 'image' : 'video';
+
+    // 🔥 Video duration validation (max 60 sec)
+    if (type === 'video') {
+      let duration = req.file.duration;
+
+      // Fallback: Cloudinary se duration nikaalo agar req.file.duration undefined ho
+      if (duration === undefined || duration === null) {
+        try {
+          const info = await cloudinary.api.resource(req.file.filename, { resource_type: 'video' });
+          duration = info.duration;
+        } catch (e) {
+          console.error("Duration fetch failed:", e);
+        }
+      }
+
+      if (duration && duration > 60) {
+        try {
+          await cloudinary.uploader.destroy(req.file.filename, { resource_type: 'video' });
+        } catch (delErr) {
+          console.error("Cloudinary cleanup failed:", delErr);
+        }
+        return res.status(400).json({ error: "Video status must be 60 seconds or less" });
+      }
+    }
+
     const newStatus = await Status.create({ username, contentUrl: req.file.path, type });
     res.json({ success: true, status: newStatus });
   } catch (err) {
@@ -162,12 +187,12 @@ app.get('/api/recent-chats/:username', async (req, res) => {
     const recentChats = Array.from(chatPartners).map(partner => {
       const lastMsg = messages.find(m => (m.from === username && m.to === partner) || (m.from === partner && m.to === username));
       const unreadCount = messages.filter(m => m.from === partner && m.to === username && m.status !== 'seen').length;
-      
+
       let preview = lastMsg.text;
       if (!preview && lastMsg.fileType === 'image') preview = '📷 Photo';
       if (!preview && lastMsg.fileType === 'video') preview = '🎥 Video';
 
-      return { 
+      return {
         username: partner, lastMessage: preview || '', time: lastMsg.createdAt, unreadCount, profilePic: userMap[partner] || ''
       };
     });
@@ -185,7 +210,7 @@ app.get('/api/search-users/:query', async (req, res) => {
 });
 
 // --- SOCKET.IO ---
-const onlineUsers = new Map(); 
+const onlineUsers = new Map();
 io.use((socket, next) => {
   const { username } = socket.handshake.auth;
   if (username) { socket.username = username; next(); }
@@ -198,11 +223,11 @@ io.on('connection', (socket) => {
   io.emit('user status', { username: socket.username, status: 'online' });
 
   socket.on('private message', async ({ to, text, fileUrl, fileType }) => {
-    const targetUser = to.trim(); 
+    const targetUser = to.trim();
     const isOnline = onlineUsers.has(targetUser);
     const status = isOnline ? 'delivered' : 'sent';
     const msg = await Message.create({ from: socket.username, to: targetUser, text, fileUrl, fileType, status });
-    
+
     io.to(targetUser).to(socket.username).emit('private message', {
       from: socket.username, to: targetUser, text: msg.text, fileUrl: msg.fileUrl, fileType: msg.fileType, createdAt: msg.createdAt, status: msg.status, _id: msg._id
     });
