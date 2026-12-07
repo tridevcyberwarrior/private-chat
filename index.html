@@ -266,7 +266,8 @@
       <div class="guide-step"><strong>3. Change Profile</strong><br>Click "Change Profile" to update your DP.</div>
       <div class="guide-step"><strong>4. Add Status</strong><br>Click "+" in Status bar to upload media (video max 60s).</div>
       <div class="guide-step"><strong>5. Hold to Pause</strong><br>While viewing a status, press &amp; hold to pause, release to resume.</div>
-      <div class="guide-step"><strong>6. Voice Call</strong><br>Click the 📞 icon in chat header.</div>
+      <div class="guide-step"><strong>6. Delete / Add Status</strong><br>On your own status, use 🗑 Delete or + Add New buttons.</div>
+      <div class="guide-step"><strong>7. Voice Call</strong><br>Click the 📞 icon in chat header.</div>
       <button onclick="closeGuide()" style="width:100%; padding:12px; background:#2AABEE; color:#fff; border:none; border-radius:8px; font-weight:bold; margin-top:10px; cursor:pointer; font-size: 15px;">Got it!</button>
     </div>
   </div>
@@ -551,25 +552,37 @@
         const res = await fetch('/api/status'); if (!res.ok) throw new Error("Server error");
         const groupedStatuses = await res.json();
         const bar = document.getElementById('statusBar');
-        Array.from(bar.children).forEach((el, index) => { if(index > 0) el.remove(); });
+
+        Array.from(bar.children).forEach((el, index) => { if (index > 0) el.remove(); });
+
+        const myStatusGroup = groupedStatuses.find(g => g.username === myUsername);
+        const myStatusBtn = bar.children[0];
+
+        if (myStatusGroup) {
+          const dpSrc = myStatusGroup.profilePic ? `${myStatusGroup.profilePic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${myUsername}&background=2AABEE&color=fff`;
+          myStatusBtn.innerHTML = `<img src="${dpSrc}" alt="My Status"><p>My Status</p>`;
+          myStatusBtn.onclick = () => showStatus(myStatusGroup);
+          myStatusBtn.style.background = 'linear-gradient(45deg, var(--accent), #ec4899)';
+        } else {
+          myStatusBtn.innerHTML = `<div class="status-add">+</div><p>My Status</p>`;
+          myStatusBtn.onclick = () => document.getElementById('statusInput').click();
+          myStatusBtn.style.background = 'var(--bg-panel)';
+        }
+
         groupedStatuses.forEach(group => {
-          const div = document.createElement('div'); div.className = 'status-circle'; div.dataset.user = group.username;
+          if (group.username === myUsername) return;
+          const div = document.createElement('div');
+          div.className = 'status-circle';
+          div.dataset.user = group.username;
           const dpSrc = group.profilePic ? `${group.profilePic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${group.username}&background=2AABEE&color=fff`;
-          if (group.username === myUsername) {
-            const myStatusBtn = bar.children[0];
-            myStatusBtn.innerHTML = `<img src="${dpSrc}" alt="My Status"><p>My Status</p>`;
-            myStatusBtn.onclick = () => showStatus(group);
-            myStatusBtn.style.background = 'linear-gradient(45deg, var(--accent), #ec4899)';
-          } else {
-            div.onclick = () => showStatus(group);
-            div.innerHTML = `<img src="${dpSrc}" alt="${group.username}"><p>${group.username}</p>`;
-            bar.appendChild(div);
-          }
+          div.onclick = () => showStatus(group);
+          div.innerHTML = `<img src="${dpSrc}" alt="${group.username}"><p>${group.username}</p>`;
+          bar.appendChild(div);
         });
       } catch (err) { console.error(err); }
     }
 
-    // --- STATUS VIEWER (HOLD TO PAUSE) ---
+    // --- STATUS VIEWER (HOLD TO PAUSE + DELETE + ADD) ---
     let currentStatusIndex = 0, currentStatusGroup = null, statusTimer = null;
     let statusPaused = false, statusElapsed = 0, statusStartTime = 0;
     const STATUS_IMAGE_MS = 5000;
@@ -599,8 +612,10 @@
         ? `<img src="${status.contentUrl}?t=${Date.now()}" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-drag:none;pointer-events:auto;">`
         : `<video src="${status.contentUrl}?t=${Date.now()}" autoplay playsinline style="width:100%;max-height:80dvh;border-radius:8px;object-fit:contain;user-select:none;pointer-events:auto;"></video>`;
 
+      const isMine = status.username === myUsername;
+
       let viewersHtml = `<div class="status-viewers" id="viewers-${status._id}" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px;">`;
-      if (status.username === myUsername) {
+      if (isMine) {
         viewersHtml += `<p style="font-size:12px;color:#7f91a4;margin-bottom:5px;width:100%;text-align:left;">Viewed by: ${status.viewers ? status.viewers.length : 0}</p>`;
         if (status.viewers) status.viewers.forEach(v => viewersHtml += `<span class="viewer-badge" style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:12px;font-size:12px;color:#fff;">${v}</span>`);
       } else {
@@ -611,6 +626,13 @@
       const progressBars = currentStatusGroup.items.map((_, i) =>
         `<div style="width:20px;height:3px;background:${i === currentStatusIndex ? '#fff' : 'rgba(255,255,255,0.3)'};border-radius:2px;"></div>`
       ).join('');
+
+      const ownerActions = isMine
+        ? `<div style="display:flex;gap:8px;margin-top:12px;justify-content:center;">
+             <button onclick="deleteCurrentStatus(event)" style="background:rgba(239,68,68,0.9);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">🗑 Delete</button>
+             <button onclick="addNewStatus(event)" style="background:rgba(42,171,238,0.9);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">+ Add New</button>
+           </div>`
+        : '';
 
       content.innerHTML = `
         <div class="status-header" style="position:relative;margin-bottom:10px;">
@@ -627,6 +649,7 @@
             <button onclick="nextStatus(event)" style="background:rgba(0,0,0,0.5);color:white;border:none;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;">❯</button>
           </div>
         </div>
+        ${ownerActions}
         ${viewersHtml}
       `;
 
@@ -675,6 +698,41 @@
           }, 62000);
         }
       }
+    }
+
+    async function deleteCurrentStatus(e) {
+      if (e) e.stopPropagation();
+      if (!currentStatusGroup) return;
+      const status = currentStatusGroup.items[currentStatusIndex];
+      if (!status || status.username !== myUsername) return;
+
+      if (!confirm("Delete this status?")) return;
+
+      clearTimeout(statusTimer);
+      try {
+        const res = await fetch(`/api/status/${status._id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          currentStatusGroup.items.splice(currentStatusIndex, 1);
+          if (currentStatusGroup.items.length === 0) {
+            closeStatus();
+          } else {
+            if (currentStatusIndex >= currentStatusGroup.items.length) currentStatusIndex = 0;
+            renderCurrentStatus();
+          }
+          loadStatuses();
+        } else {
+          alert("Failed to delete: " + (data.error || "Unknown"));
+        }
+      } catch (err) {
+        alert("Network error while deleting!");
+      }
+    }
+
+    function addNewStatus(e) {
+      if (e) e.stopPropagation();
+      closeStatus();
+      document.getElementById('statusInput').click();
     }
 
     function nextStatus(e) {
