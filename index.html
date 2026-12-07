@@ -8,7 +8,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    
+
     :root {
       --sidebar-width: 380px; --header-height: 75px; --input-height: 75px;
       --bg-base: #0e1621; --bg-sidebar: #17212b; --bg-panel: #242f3d; --bg-hover: #202b36;
@@ -44,8 +44,8 @@
     .toast-msg { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* --- SIDEBAR --- */
-    .sidebar { 
-      width: var(--sidebar-width); background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle); 
+    .sidebar {
+      width: var(--sidebar-width); background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column; position: relative; z-index: 10; flex-shrink: 0;
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -58,7 +58,7 @@
     .header-actions { display: flex; gap: 10px; }
     .icon-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
     .icon-btn:hover { color: var(--accent); }
-    
+
     /* --- SEARCH --- */
     .search-box { padding: 10px 15px; position: relative; }
     .search-box input { width: 100%; padding: 12px 15px; background: var(--bg-panel); border: none; border-radius: 10px; color: white; outline: none; transition: 0.3s; font-family: 'Inter'; font-size: 14px; }
@@ -219,7 +219,7 @@
       <input type="text" id="searchInput" placeholder="Search or start new chat..." autocomplete="off" oninput="debounceSearch()">
       <div class="search-results" id="searchResults"></div>
     </div>
-    
+
     <div class="chat-list" id="chatList"></div>
   </div>
 
@@ -237,11 +237,11 @@
       </div>
       <button class="icon-btn call-icon-btn" onclick="startCall()" title="Voice Call" id="callBtn" style="display:none;">📞</button>
     </div>
-    
+
     <ul id="messages">
       <div style="text-align:center; color:#7f91a4; margin-top:50px; font-size: 14px;">Select a chat to start messaging</div>
     </ul>
-    
+
     <div class="input-area" id="inputArea" style="display:none;">
       <label for="fileInput" class="attach-btn">📎</label>
       <input type="file" id="fileInput" style="display:none;" accept="image/*,video/*">
@@ -264,8 +264,9 @@
       <div class="guide-step"><strong>1. Start a Chat</strong><br>Use the search bar to type a username.</div>
       <div class="guide-step"><strong>2. Send Media</strong><br>Click the 📎 icon to send images or videos.</div>
       <div class="guide-step"><strong>3. Change Profile</strong><br>Click "Change Profile" to update your DP.</div>
-      <div class="guide-step"><strong>4. Add Status</strong><br>Click "+" in Status bar to upload media for 24h.</div>
-      <div class="guide-step"><strong>5. Voice Call</strong><br>Click the 📞 icon in chat header.</div>
+      <div class="guide-step"><strong>4. Add Status</strong><br>Click "+" in Status bar to upload media (video max 60s).</div>
+      <div class="guide-step"><strong>5. Hold to Pause</strong><br>While viewing a status, press &amp; hold to pause, release to resume.</div>
+      <div class="guide-step"><strong>6. Voice Call</strong><br>Click the 📞 icon in chat header.</div>
       <button onclick="closeGuide()" style="width:100%; padding:12px; background:#2AABEE; color:#fff; border:none; border-radius:8px; font-weight:bold; margin-top:10px; cursor:pointer; font-size: 15px;">Got it!</button>
     </div>
   </div>
@@ -275,7 +276,7 @@
     let socket, myUsername, currentChatUser = null;
     const onlineUsers = new Set();
     let searchTimeout, isMobileDevice = false;
-    let chatProfiles = {}; 
+    let chatProfiles = {};
 
     function detectDevice() {
       const width = window.innerWidth; isMobileDevice = width < 768;
@@ -288,23 +289,23 @@
     window.onload = () => {
       detectDevice();
       checkNotificationState();
-      
+
       myUsername = localStorage.getItem('chatUser');
-      if (!myUsername) return window.location.href = '/'; 
-      
+      if (!myUsername) return window.location.href = '/';
+
       const myPic = localStorage.getItem('myProfilePic');
       document.getElementById('welcomeName').innerText = myUsername;
       document.getElementById('myProfilePic').src = myPic && myPic !== 'null' && myPic !== 'undefined' ? `${myPic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${myUsername}&background=2AABEE&color=fff`;
 
       socket = io({ auth: { username: myUsername } });
-      
+
       socket.on('private message', (msg) => {
         if (msg.from !== myUsername && (currentChatUser !== msg.from || document.hidden)) {
           showNotification(msg.from, msg.text || (msg.fileType === 'image' ? '📷 Photo' : '🎥 Video'), chatProfiles[msg.from]);
         }
         if (currentChatUser === msg.from || msg.from === myUsername) {
           displayMessage(msg);
-          if (currentChatUser === msg.from && !document.hidden) socket.emit('mark seen', { from: msg.from }); 
+          if (currentChatUser === msg.from && !document.hidden) socket.emit('mark seen', { from: msg.from });
         } else { loadRecentChats(); }
       });
 
@@ -325,18 +326,18 @@
       // --- WEBRTC AUDIO FIX ---
       socket.on('incoming-call', async ({ from, fromName, offer }) => {
         if (pc) { socket.emit('reject-call', { to: from }); return; }
-        currentCallUser = from; isCallInitiator = false; window.incomingOffer = offer; 
+        currentCallUser = from; isCallInitiator = false; window.incomingOffer = offer;
         showCallUI('Incoming Call...', 'incoming', fromName); ringtone.play();
       });
 
-      socket.on('call-answered', async ({ answer }) => { 
-        if (pc && isCallInitiator) { 
-          await pc.setRemoteDescription(new RTCSessionDescription(answer)); 
-          updateCallStatus('Connected'); 
-        } 
+      socket.on('call-answered', async ({ answer }) => {
+        if (pc && isCallInitiator) {
+          await pc.setRemoteDescription(new RTCSessionDescription(answer));
+          updateCallStatus('Connected');
+        }
       });
 
-      socket.on('ice-candidate', async ({ candidate }) => { 
+      socket.on('ice-candidate', async ({ candidate }) => {
         if (pc && candidate) {
           try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch (e) { console.error(e); }
         }
@@ -372,55 +373,50 @@
     // --- VOIP CALLING LOGIC (FULL FIX) ---
     let pc, localStream, currentCallUser = null, isCallInitiator = false;
     let ringtone = new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358.wav'); ringtone.loop = true;
-    
-    // Added Reliable TURN Servers
-    const servers = { 
+
+    const servers = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
         { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
-      ] 
+      ]
     };
 
-    async function setupMedia() { 
-      if (!localStream) { 
-        try { 
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); 
-        } catch (err) { 
-          alert("Microphone access denied! Cannot make calls."); 
-          throw err; 
-        } 
-      } 
+    async function setupMedia() {
+      if (!localStream) {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        } catch (err) {
+          alert("Microphone access denied! Cannot make calls.");
+          throw err;
+        }
+      }
     }
 
     function createPeerConnection(targetUser) {
       pc = new RTCPeerConnection(servers);
-      
-      // Attach local audio tracks
       localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      
-      pc.onicecandidate = (event) => { 
-        if (event.candidate) socket.emit('ice-candidate', { to: targetUser, candidate: event.candidate }); 
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate) socket.emit('ice-candidate', { to: targetUser, candidate: event.candidate });
       };
-      
-      // Handle remote audio stream
-      pc.ontrack = (event) => { 
-        let ra = document.getElementById('remoteAudio'); 
-        if (!ra) { 
-          ra = document.createElement('audio'); 
-          ra.id = 'remoteAudio'; 
-          ra.autoplay = true; 
+
+      pc.ontrack = (event) => {
+        let ra = document.getElementById('remoteAudio');
+        if (!ra) {
+          ra = document.createElement('audio');
+          ra.id = 'remoteAudio';
+          ra.autoplay = true;
           ra.playsInline = true;
-          document.body.appendChild(ra); 
-        } 
-        ra.srcObject = event.streams[0]; 
-        // Force play in case browser blocks autoplay
+          document.body.appendChild(ra);
+        }
+        ra.srcObject = event.streams[0];
         ra.play().catch(e => console.log("Audio autoplay blocked:", e));
       };
-      
-      pc.onconnectionstatechange = () => { 
+
+      pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
           console.log("Connection dropped");
           endCall();
@@ -429,75 +425,66 @@
     }
 
     async function startCall() {
-      if (!currentChatUser) return; 
-      currentCallUser = currentChatUser; 
+      if (!currentChatUser) return;
+      currentCallUser = currentChatUser;
       isCallInitiator = true;
-      
-      try { 
-        await setupMedia(); 
-        createPeerConnection(currentCallUser); 
-        const offer = await pc.createOffer(); 
-        await pc.setLocalDescription(offer); 
-        socket.emit('call-user', { to: currentCallUser, offer: offer, fromName: myUsername }); 
-        showCallUI('Calling...', 'outgoing'); 
-      } catch (err) { 
+
+      try {
+        await setupMedia();
+        createPeerConnection(currentCallUser);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        socket.emit('call-user', { to: currentCallUser, offer: offer, fromName: myUsername });
+        showCallUI('Calling...', 'outgoing');
+      } catch (err) {
         console.error(err);
-        endCall(); 
+        endCall();
       }
     }
 
-    async function acceptCall() { 
-      ringtone.pause(); 
-      try { 
-        await setupMedia(); 
-        createPeerConnection(currentCallUser); 
-        await pc.setRemoteDescription(new RTCSessionDescription(window.incomingOffer)); 
-        const answer = await pc.createAnswer(); 
-        await pc.setLocalDescription(answer); 
-        socket.emit('answer-call', { to: currentCallUser, answer: answer }); 
-        updateCallStatus('Connected'); 
-      } catch (err) { 
+    async function acceptCall() {
+      ringtone.pause();
+      try {
+        await setupMedia();
+        createPeerConnection(currentCallUser);
+        await pc.setRemoteDescription(new RTCSessionDescription(window.incomingOffer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('answer-call', { to: currentCallUser, answer: answer });
+        updateCallStatus('Connected');
+      } catch (err) {
         console.error(err);
-        endCall(); 
-      } 
+        endCall();
+      }
     }
 
     function endCall() {
-      ringtone.pause(); 
-      ringtone.currentTime = 0; 
-      
-      if (pc) { 
-        pc.close(); 
-        pc = null; 
-      }
-      if (localStream) { 
-        localStream.getTracks().forEach(track => track.stop()); 
-        localStream = null; 
-      }
-      
-      const ra = document.getElementById('remoteAudio'); 
+      ringtone.pause();
+      ringtone.currentTime = 0;
+
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
+
+      const ra = document.getElementById('remoteAudio');
       if (ra) ra.remove();
-      
+
       document.getElementById('callModal').classList.remove('active');
-      
-      if (currentCallUser) {
-        socket.emit('end-call', { to: currentCallUser }); 
-      }
-      
-      currentCallUser = null; 
-      isCallInitiator = false;
+
+      if (currentCallUser) { socket.emit('end-call', { to: currentCallUser }); }
+
+      currentCallUser = null; isCallInitiator = false;
     }
 
     function showCallUI(statusText, type, callerName) {
       document.getElementById('callModal').classList.add('active');
       const dName = type === 'incoming' ? callerName : currentChatUser;
-      document.getElementById('callName').innerText = dName; 
+      document.getElementById('callName').innerText = dName;
       document.getElementById('callStatus').innerText = statusText;
-      
+
       document.getElementById('callAvatar').src = chatProfiles[dName] ? `${chatProfiles[dName]}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${dName}&background=2AABEE&color=fff`;
-      
+
       const actions = document.getElementById('callActions');
-      actions.innerHTML = type === 'incoming' 
+      actions.innerHTML = type === 'incoming'
         ? `<button class="call-btn btn-reject" onclick="endCall()">✖</button><button class="call-btn btn-accept" onclick="acceptCall()">📞</button>`
         : `<button class="call-btn btn-reject" onclick="endCall()">✖</button>`;
     }
@@ -511,10 +498,52 @@
 
     // --- STATUS ---
     async function uploadStatus(event) {
-      const file = event.target.files[0]; if(!file) return;
-      if (file.size > 15 * 1024 * 1024) return alert("File too large! Max 15MB allowed.");
-      const formData = new FormData(); formData.append('statusFile', file); formData.append('username', myUsername);
-      try { const res = await fetch('/api/status', { method: 'POST', body: formData }); const data = await res.json(); if(data.success) loadStatuses(); else alert("Failed: " + (data.error || "Unknown")); } catch(err) { alert("Network error!"); }
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const isVideo = file.type.startsWith('video');
+      const MAX_SIZE = isVideo ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
+
+      if (file.size > MAX_SIZE) {
+        event.target.value = '';
+        return alert(`File too large! Max ${isVideo ? '50MB' : '15MB'} allowed.`);
+      }
+
+      if (isVideo) {
+        const duration = await getVideoDuration(file);
+        if (duration > 60) {
+          event.target.value = '';
+          return alert(`Video is ${Math.round(duration)}s. Status videos must be 60 seconds or less.`);
+        }
+      }
+
+      const formData = new FormData();
+      formData.append('statusFile', file);
+      formData.append('username', myUsername);
+
+      try {
+        const res = await fetch('/api/status', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) loadStatuses();
+        else alert("Failed: " + (data.error || "Unknown"));
+      } catch (err) {
+        alert("Network error!");
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function getVideoDuration(file) {
+      return new Promise((resolve) => {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.onloadedmetadata = () => {
+          URL.revokeObjectURL(video.src);
+          resolve(video.duration);
+        };
+        video.onerror = () => resolve(0);
+        video.src = URL.createObjectURL(file);
+      });
     }
 
     async function loadStatuses() {
@@ -540,32 +569,144 @@
       } catch (err) { console.error(err); }
     }
 
+    // --- STATUS VIEWER (HOLD TO PAUSE) ---
     let currentStatusIndex = 0, currentStatusGroup = null, statusTimer = null;
-    function showStatus(group) { currentStatusGroup = group; currentStatusIndex = 0; renderCurrentStatus(); }
-    function renderCurrentStatus() {
-      const modal = document.getElementById('statusModal'), content = document.getElementById('statusContent');
-      if (!currentStatusGroup || currentStatusIndex >= currentStatusGroup.items.length) { closeStatus(); return; }
-      const status = currentStatusGroup.items[currentStatusIndex]; content.innerHTML = '';
-      let mediaHtml = status.type === 'image' ? `<img src="${status.contentUrl}?t=${Date.now()}" style="width: 100%; max-height: 80dvh; object-fit: contain; border-radius: 8px;">` : `<video src="${status.contentUrl}?t=${Date.now()}" autoplay controls style="width: 100%; max-height: 80dvh; border-radius: 8px; object-fit: contain;"></video>`;
-      let viewersHtml = `<div class="status-viewers" id="viewers-${status._id}" style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:10px;">`;
-      if (status.username === myUsername) {
-        viewersHtml += `<p style="font-size:12px; color:#7f91a4; margin-bottom:5px; width:100%; text-align:left;">Viewed by: ${status.viewers ? status.viewers.length : 0}</p>`;
-        if (status.viewers) status.viewers.forEach(v => viewersHtml += `<span class="viewer-badge" style="background:rgba(255,255,255,0.1); padding:4px 8px; border-radius:12px; font-size:12px; color:#fff;">${v}</span>`);
-      } else { socket.emit('status seen', { statusId: status._id, owner: status.username }); }
-      viewersHtml += `</div>`;
-      const progressBars = currentStatusGroup.items.map((_, i) => `<div style="width:20px; height:3px; background:${i === currentStatusIndex ? '#fff' : 'rgba(255,255,255,0.3)'}; border-radius:2px;"></div>`).join('');
-      content.innerHTML = `
-        <div class="status-header" style="position: relative; margin-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:10px;"><img src="${status.profilePic ? status.profilePic+'?t='+Date.now() : 'https://ui-avatars.com/api/?name='+status.username+'&background=2AABEE&color=fff'}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;"><span style="font-weight: 600; font-size: 16px; color: #fff;">${status.username}</span></div>
-          <div style="display:flex; gap:5px; position:absolute; top:15px; right:10px;">${progressBars}</div>
-        </div>
-        <div style="position:relative;">${mediaHtml}<div style="position:absolute; top:50%; left:0; right:0; display:flex; justify-content:space-between; padding:0 10px; transform:translateY(-50%);"><button onclick="prevStatus(event)" style="background:rgba(0,0,0,0.5); color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:20px; cursor:pointer; ${currentStatusIndex === 0 ? 'display:none;' : ''}">❮</button><button onclick="nextStatus(event)" style="background:rgba(0,0,0,0.5); color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:20px; cursor:pointer;">❯</button></div></div>${viewersHtml}`;
-      modal.classList.add('active'); clearTimeout(statusTimer);
-      if (status.type === 'image') statusTimer = setTimeout(() => nextStatus(), 5000); else { const vid = content.querySelector('video'); if (vid) vid.onended = () => nextStatus(); statusTimer = setTimeout(() => { if(modal.classList.contains('active')) nextStatus(); }, 15000); }
+    let statusPaused = false, statusElapsed = 0, statusStartTime = 0;
+    const STATUS_IMAGE_MS = 5000;
+
+    function showStatus(group) {
+      currentStatusGroup = group;
+      currentStatusIndex = 0;
+      renderCurrentStatus();
     }
-    function nextStatus(e) { if(e) e.stopPropagation(); clearTimeout(statusTimer); currentStatusIndex++; renderCurrentStatus(); }
-    function prevStatus(e) { if(e) e.stopPropagation(); clearTimeout(statusTimer); if(currentStatusIndex > 0) { currentStatusIndex--; renderCurrentStatus(); } }
-    function closeStatus() { clearTimeout(statusTimer); document.getElementById('statusModal').classList.remove('active'); document.getElementById('statusContent').innerHTML = ''; currentStatusGroup = null; currentStatusIndex = 0; }
+
+    function renderCurrentStatus() {
+      const modal = document.getElementById('statusModal');
+      const content = document.getElementById('statusContent');
+      if (!currentStatusGroup || currentStatusIndex >= currentStatusGroup.items.length) {
+        closeStatus();
+        return;
+      }
+
+      const status = currentStatusGroup.items[currentStatusIndex];
+      content.innerHTML = '';
+
+      statusPaused = false;
+      statusElapsed = 0;
+      statusStartTime = Date.now();
+
+      let mediaHtml = status.type === 'image'
+        ? `<img src="${status.contentUrl}?t=${Date.now()}" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-drag:none;pointer-events:auto;">`
+        : `<video src="${status.contentUrl}?t=${Date.now()}" autoplay playsinline style="width:100%;max-height:80dvh;border-radius:8px;object-fit:contain;user-select:none;pointer-events:auto;"></video>`;
+
+      let viewersHtml = `<div class="status-viewers" id="viewers-${status._id}" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px;">`;
+      if (status.username === myUsername) {
+        viewersHtml += `<p style="font-size:12px;color:#7f91a4;margin-bottom:5px;width:100%;text-align:left;">Viewed by: ${status.viewers ? status.viewers.length : 0}</p>`;
+        if (status.viewers) status.viewers.forEach(v => viewersHtml += `<span class="viewer-badge" style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:12px;font-size:12px;color:#fff;">${v}</span>`);
+      } else {
+        socket.emit('status seen', { statusId: status._id, owner: status.username });
+      }
+      viewersHtml += `</div>`;
+
+      const progressBars = currentStatusGroup.items.map((_, i) =>
+        `<div style="width:20px;height:3px;background:${i === currentStatusIndex ? '#fff' : 'rgba(255,255,255,0.3)'};border-radius:2px;"></div>`
+      ).join('');
+
+      content.innerHTML = `
+        <div class="status-header" style="position:relative;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${status.profilePic ? status.profilePic + '?t=' + Date.now() : 'https://ui-avatars.com/api/?name=' + status.username + '&background=2AABEE&color=fff'}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+            <span style="font-weight:600;font-size:16px;color:#fff;">${status.username}</span>
+          </div>
+          <div style="display:flex;gap:5px;position:absolute;top:15px;right:10px;">${progressBars}</div>
+        </div>
+        <div style="position:relative;">
+          ${mediaHtml}
+          <div style="position:absolute;top:50%;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;transform:translateY(-50%);">
+            <button onclick="prevStatus(event)" style="background:rgba(0,0,0,0.5);color:white;border:none;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;${currentStatusIndex === 0 ? 'display:none;' : ''}">❮</button>
+            <button onclick="nextStatus(event)" style="background:rgba(0,0,0,0.5);color:white;border:none;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;">❯</button>
+          </div>
+        </div>
+        ${viewersHtml}
+      `;
+
+      modal.classList.add('active');
+
+      const mediaEl = content.querySelector('img, video');
+
+      if (mediaEl) {
+        mediaEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (statusPaused) return;
+          statusPaused = true;
+          clearTimeout(statusTimer);
+          if (mediaEl.tagName === 'VIDEO') mediaEl.pause();
+          if (mediaEl.tagName === 'IMG') statusElapsed = Date.now() - statusStartTime;
+        });
+
+        const resume = () => {
+          if (!statusPaused) return;
+          statusPaused = false;
+          if (mediaEl.tagName === 'VIDEO') {
+            mediaEl.play().catch(() => {});
+          } else if (mediaEl.tagName === 'IMG') {
+            const remaining = Math.max(0, STATUS_IMAGE_MS - statusElapsed);
+            statusStartTime = Date.now() - statusElapsed;
+            clearTimeout(statusTimer);
+            statusTimer = setTimeout(() => nextStatus(), remaining);
+          }
+        };
+
+        mediaEl.addEventListener('pointerup', resume);
+        mediaEl.addEventListener('pointercancel', resume);
+        mediaEl.addEventListener('pointerleave', resume);
+      }
+
+      clearTimeout(statusTimer);
+      if (status.type === 'image') {
+        statusStartTime = Date.now();
+        statusTimer = setTimeout(() => nextStatus(), STATUS_IMAGE_MS);
+      } else {
+        const vid = content.querySelector('video');
+        if (vid) {
+          vid.onended = () => nextStatus();
+          statusTimer = setTimeout(() => {
+            if (modal.classList.contains('active') && !statusPaused) nextStatus();
+          }, 62000);
+        }
+      }
+    }
+
+    function nextStatus(e) {
+      if (e) e.stopPropagation();
+      clearTimeout(statusTimer);
+      statusPaused = false;
+      currentStatusIndex++;
+      renderCurrentStatus();
+    }
+
+    function prevStatus(e) {
+      if (e) e.stopPropagation();
+      clearTimeout(statusTimer);
+      statusPaused = false;
+      if (currentStatusIndex > 0) {
+        currentStatusIndex--;
+        renderCurrentStatus();
+      }
+    }
+
+    function closeStatus() {
+      clearTimeout(statusTimer);
+      statusPaused = false;
+      const modal = document.getElementById('statusModal');
+      const content = document.getElementById('statusContent');
+      const vid = content.querySelector('video');
+      if (vid) { vid.pause(); vid.src = ''; }
+      modal.classList.remove('active');
+      content.innerHTML = '';
+      currentStatusGroup = null;
+      currentStatusIndex = 0;
+    }
 
     // --- CHAT & UTILS ---
     function updateStatusUI() { const d = document.getElementById('userStatusDot'), l = document.getElementById('statusLabel'); if (onlineUsers.has(currentChatUser)) { d.classList.add('online'); l.classList.add('online'); l.innerText = 'online'; } else { d.classList.remove('online'); l.classList.remove('online'); l.innerText = 'offline'; } }
@@ -582,7 +723,7 @@
         } catch(e) { console.error(e); }
       }, 300);
     }
-    
+
     async function loadRecentChats() {
       try {
         const res = await fetch(`/api/recent-chats/${myUsername}`); if (!res.ok) throw new Error("Server error");
