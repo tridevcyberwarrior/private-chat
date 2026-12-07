@@ -30,6 +30,9 @@ mongoose.connection.on('disconnected', () => {
   setTimeout(() => mongoose.connect(MONGO_URI), 5000);
 });
 
+// --- GLOBAL ONLINE USERS MAP (admin routes ke liye bhi accessible) ---
+const onlineUsers = new Map();
+
 // --- CLOUDINARY SETUP ---
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -102,10 +105,8 @@ app.post('/api/status', upload.single('statusFile'), async (req, res) => {
 
     const type = req.file.mimetype.startsWith('image') ? 'image' : 'video';
 
-    // Video duration validation (max 60 sec)
     if (type === 'video') {
       let duration = req.file.duration;
-
       if (duration === undefined || duration === null) {
         try {
           const info = await cloudinary.api.resource(req.file.filename, { resource_type: 'video' });
@@ -114,7 +115,6 @@ app.post('/api/status', upload.single('statusFile'), async (req, res) => {
           console.error("Duration fetch failed:", e);
         }
       }
-
       if (duration && duration > 60) {
         try {
           await cloudinary.uploader.destroy(req.file.filename, { resource_type: 'video' });
@@ -162,7 +162,6 @@ app.delete('/api/status/:id', async (req, res) => {
     const status = await Status.findById(req.params.id);
     if (!status) return res.status(404).json({ error: "Status not found" });
 
-    // Cloudinary se file delete karo
     try {
       const urlParts = status.contentUrl.split('/');
       const filenameWithExt = urlParts[urlParts.length - 1];
@@ -235,8 +234,77 @@ app.get('/api/search-users/:query', async (req, res) => {
   } catch (err) { res.status(500).json({ error: "Error" }); }
 });
 
+// --- ADMIN ROUTES ---
+const ADMIN_KEY = process.env.ADMIN_KEY || 'tridev-admin-2024';
+
+function adminAuth(req, res, next) {
+  const key = req.headers['x-admin-key'] || req.query.key;
+  if (key !== ADMIN_KEY) return res.status(401).json({ error: "Unauthorized" });
+  next();
+}
+
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+
+app.get('/api/admin/users', adminAuth, async (req, res) => {
+  try {
+    const users = await User.find({}, 'username profilePic').sort({ username: 1 });
+    res.json(users);
+  } catch (err) { res.status(500).json({ error: "Error" }); }
+});
+
+app.get('/api/admin/conversations', adminAuth, async (req, res) => {
+  try {
+    const messages = await Message.find().sort({ createdAt: -1 }).limit(2000);
+    const convMap = {};
+
+    messages.forEach(m => {
+      const pair = [m.from, m.to].sort().join('::');
+      if (!convMap[pair]) {
+        convMap[pair] = {
+          participants: [m.from, m.to],
+          lastMessage: m.text || (m.fileType === 'image' ? '📷 Photo' : m.fileType === 'video' ? '🎥 Video' : ''),
+          lastTime: m.createdAt,
+          totalMessages: 0,
+          messages: []
+        };
+      }
+      convMap[pair].totalMessages++;
+      if (convMap[pair].messages.length < 50) {
+        convMap[pair].messages.push({
+          from: m.from, to: m.to, text: m.text, fileUrl: m.fileUrl,
+          fileType: m.fileType, status: m.status, createdAt: m.createdAt
+        });
+      }
+    });
+
+    const conversations = Object.values(convMap).sort((a, b) => new Date(b.lastTime) - new Date(a.lastTime));
+    conversations.forEach(c => c.messages.reverse());
+    res.json(conversations);
+  } catch (err) { res.status(500).json({ error: "Error" }); }
+});
+
+app.get('/api/admin/conversation/:user1/:user2', adminAuth, async (req, res) => {
+  try {
+    const { user1, user2 } = req.params;
+    const messages = await Message.find({
+      $or: [{ from: user1, to: user2 }, { from: user2, to: user1 }]
+    }).sort({ createdAt: 1 });
+    res.json(messages);
+  } catch (err) { res.status(500).json({ error: "Error" }); }
+});
+
+app.get('/api/messages', adminAuth, async (req, res) => {
+  try {
+    const messages = await Message.find().sort({ createdAt: -1 }).limit(500);
+    res.json(messages);
+  } catch (err) { res.status(500).json({ error: "Error" }); }
+});
+
+app.get('/api/admin/online', adminAuth, (req, res) => {
+  res.json(Array.from(onlineUsers.keys()));
+});
+
 // --- SOCKET.IO ---
-const onlineUsers = new Map();
 io.use((socket, next) => {
   const { username } = socket.handshake.auth;
   if (username) { socket.username = username; next(); }
@@ -279,7 +347,6 @@ io.on('connection', (socket) => {
     }
   });
 
-  // WebRTC Signaling
   socket.on('call-user', ({ to, offer, fromName }) => {
     const targetSocket = onlineUsers.get(to);
     if (targetSocket) io.to(targetSocket).emit('incoming-call', { from: socket.username, fromName, offer });
