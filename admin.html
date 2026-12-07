@@ -2,37 +2,279 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TridevChat | Admin Dashboard</title>
   <style>
-    body { background: #0f172a; color: #e2e8f0; font-family: monospace; padding: 20px; }
-    h1 { color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 10px; }
-    .msg { background: #1e293b; border-left: 4px solid #38bdf8; padding: 10px; margin-bottom: 10px; border-radius: 4px; }
-    .meta { color: #94a3b8; font-size: 12px; margin-bottom: 5px; }
-    img, video { max-width: 200px; border-radius: 4px; margin-top: 10px; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b1220; --panel: #131c2e; --panel2: #1a2539; --border: #243147;
+      --accent: #38bdf8; --text: #e2e8f0; --muted: #7f91a4; --green: #10b981; --red: #ef4444;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    #loginScreen { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; background: var(--bg); z-index: 100; }
+    .login-box { background: var(--panel); padding: 40px; border-radius: 16px; width: 100%; max-width: 400px; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .login-box h1 { font-size: 22px; margin-bottom: 8px; color: var(--accent); }
+    .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .login-box input { width: 100%; padding: 14px 16px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); outline: none; font-size: 14px; margin-bottom: 14px; font-family: 'Inter'; }
+    .login-box input:focus { border-color: var(--accent); }
+    .login-box button { width: 100%; padding: 14px; background: var(--accent); color: #000; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; font-family: 'Inter'; }
+    .login-box button:hover { background: #229ED9; }
+    #loginError { color: var(--red); font-size: 13px; margin-bottom: 12px; min-height: 18px; }
+
+    #dashboard { display: none; height: 100%; flex-direction: column; }
+    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar h1 { font-size: 18px; color: var(--accent); }
+    .topbar .stats { display: flex; gap: 20px; font-size: 13px; color: var(--muted); }
+    .topbar .stats span b { color: var(--text); }
+    .topbar button { background: var(--panel2); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 12px; font-family: 'Inter'; }
+    .topbar button:hover { border-color: var(--accent); color: var(--accent); }
+
+    .main { flex: 1; display: flex; overflow: hidden; }
+
+    .conv-sidebar { width: 340px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+    .tab-bar { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--panel); }
+    .tab { padding: 12px 16px; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; font-weight: 500; }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .search-bar { padding: 12px; border-bottom: 1px solid var(--border); }
+    .search-bar input { width: 100%; padding: 10px 14px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); outline: none; font-size: 13px; font-family: 'Inter'; }
+    .search-bar input:focus { border-color: var(--accent); }
+    .conv-list { flex: 1; overflow-y: auto; }
+    .conv-item { padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: 0.15s; }
+    .conv-item:hover { background: var(--panel2); }
+    .conv-item.active { background: var(--panel2); border-left: 3px solid var(--accent); }
+    .conv-item .names { font-weight: 600; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .conv-item .names .arrow { color: var(--muted); font-size: 11px; }
+    .conv-item .preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conv-item .meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .conv-item .meta .count { background: var(--accent); color: #000; padding: 1px 7px; border-radius: 8px; font-weight: 700; }
+
+    .chat-view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-view .empty { flex: 1; display: flex; justify-content: center; align-items: center; color: var(--muted); font-size: 14px; }
+    .chat-header { padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; justify-content: space-between; align-items: center; }
+    .chat-header h2 { font-size: 16px; }
+    .chat-header .status { font-size: 12px; color: var(--muted); display: flex; gap: 12px; }
+    .chat-header .status .online { color: var(--green); }
+    .messages { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; position: relative; }
+    .msg.from-u1 { align-self: flex-start; background: var(--panel2); border-bottom-left-radius: 4px; }
+    .msg.from-u2 { align-self: flex-end; background: #1e3a5f; border-bottom-right-radius: 4px; }
+    .msg .sender { font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 3px; }
+    .msg .time { font-size: 10px; color: var(--muted); margin-top: 4px; text-align: right; }
+    .msg img, .msg video { max-width: 100%; border-radius: 8px; margin-top: 6px; display: block; }
+    .msg .media-label { font-size: 12px; color: var(--accent); margin-top: 4px; }
+
+    .users-list { padding: 12px; overflow-y: auto; flex: 1; }
+    .user-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; transition: 0.15s; }
+    .user-row:hover { background: var(--panel2); }
+    .user-row img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .user-row .name { font-size: 14px; font-weight: 500; }
+    .user-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-left: auto; }
+    .user-row .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
   </style>
 </head>
 <body>
-  <h1>System Logs (Admin)</h1>
-  <div id="list"></div>
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1>🔐 Admin Access</h1>
+      <p>TridevChat monitoring dashboard</p>
+      <div id="loginError"></div>
+      <input type="password" id="adminKey" placeholder="Enter Admin Key" onkeypress="if(event.key==='Enter')login()">
+      <button onclick="login()">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <div id="dashboard">
+    <div class="topbar">
+      <h1>TridevChat Admin</h1>
+      <div class="stats">
+        <span>Users: <b id="statUsers">0</b></span>
+        <span>Conversations: <b id="statConvs">0</b></span>
+        <span>Online: <b id="statOnline">0</b></span>
+      </div>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+      <div class="conv-sidebar">
+        <div class="tab-bar">
+          <div class="tab active" id="tabConvs" onclick="switchTab('convs')">Conversations</div>
+          <div class="tab" id="tabUsers" onclick="switchTab('users')">Users</div>
+        </div>
+        <div class="search-bar" id="searchWrap">
+          <input type="text" id="searchInput" placeholder="Search user or message..." oninput="filterList()">
+        </div>
+        <div class="conv-list" id="convList"></div>
+        <div class="users-list" id="usersList" style="display:none;"></div>
+      </div>
+
+      <div class="chat-view" id="chatView">
+        <div class="empty">← Select a conversation to view messages</div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    async function load() {
-      const res = await fetch('/api/messages');
-      const messages = await res.json();
-      const list = document.getElementById('list');
-      list.innerHTML = '';
-      messages.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'msg';
-        let html = `<div class="meta">${new Date(m.createdAt).toLocaleString()} | From: ${m.from} → To: ${m.to}</div>`;
-        if (m.text) html += `<div>${m.text}</div>`;
-        if (m.fileUrl && m.fileType === 'image') html += `<img src="${m.fileUrl}">`;
-        if (m.fileUrl && m.fileType === 'video') html += `<video controls src="${m.fileUrl}"></video>`;
-        div.innerHTML = html;
-        list.appendChild(div);
-      });
+    let ADMIN_KEY = '';
+    let allConvs = [];
+    let allUsers = [];
+    let onlineList = [];
+    let currentConv = null;
+    let currentTab = 'convs';
+
+    function login() {
+      const key = document.getElementById('adminKey').value.trim();
+      if (!key) return document.getElementById('loginError').innerText = "Key required";
+      ADMIN_KEY = key;
+      fetch('/api/admin/online', { headers: { 'x-admin-key': key } })
+        .then(r => { if (!r.ok) throw new Error("Invalid"); return r.json(); })
+        .then(() => {
+          document.getElementById('loginScreen').style.display = 'none';
+          document.getElementById('dashboard').style.display = 'flex';
+          localStorage.setItem('adminKey', key);
+          loadAll();
+        })
+        .catch(() => document.getElementById('loginError').innerText = "Wrong key, boss man. Try again.");
     }
-    load();
+
+    function logout() {
+      localStorage.removeItem('adminKey');
+      location.reload();
+    }
+
+    window.onload = () => {
+      const saved = localStorage.getItem('adminKey');
+      if (saved) { document.getElementById('adminKey').value = saved; login(); }
+    };
+
+    async function loadAll() {
+      await Promise.all([loadConversations(), loadUsers(), loadOnline()]);
+      document.getElementById('statUsers').innerText = allUsers.length;
+      document.getElementById('statConvs').innerText = allConvs.length;
+      document.getElementById('statOnline').innerText = onlineList.length;
+    }
+
+    async function loadConversations() {
+      const res = await fetch('/api/admin/conversations', { headers: { 'x-admin-key': ADMIN_KEY } });
+      allConvs = await res.json();
+      renderConvList();
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/admin/users', { headers: { 'x-admin-key': ADMIN_KEY } });
+      allUsers = await res.json();
+      renderUsersList();
+    }
+
+    async function loadOnline() {
+      const res = await fetch('/api/admin/online', { headers: { 'x-admin-key': ADMIN_KEY } });
+      onlineList = await res.json();
+    }
+
+    function renderConvList() {
+      const list = document.getElementById('convList');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allConvs.filter(c =>
+        !q || c.participants.join(' ').toLowerCase().includes(q) ||
+        (c.lastMessage || '').toLowerCase().includes(q)
+      );
+      list.innerHTML = filtered.length === 0
+        ? `<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">No conversations found</div>`
+        : filtered.map(c => {
+            const time = new Date(c.lastTime).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const isActive = currentConv && currentConv.participants.join() === c.participants.join();
+            return `<div class="conv-item ${isActive ? 'active' : ''}" onclick="openConversation('${c.participants[0]}','${c.participants[1]}')">
+              <div class="names">${c.participants[0]} <span class="arrow">↔</span> ${c.participants[1]}</div>
+              <div class="preview">${escapeHtml(c.lastMessage || '—')}</div>
+              <div class="meta"><span>${time}</span><span class="count">${c.totalMessages}</span></div>
+            </div>`;
+          }).join('');
+    }
+
+    function renderUsersList() {
+      const list = document.getElementById('usersList');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allUsers.filter(u => !q || u.username.toLowerCase().includes(q));
+      list.innerHTML = filtered.length === 0
+        ? `<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">No users found</div>`
+        : filtered.map(u => {
+            const online = onlineList.includes(u.username);
+            const pic = u.profilePic || `https://ui-avatars.com/api/?name=${u.username}&background=2AABEE&color=fff`;
+            return `<div class="user-row">
+              <img src="${pic}" onerror="this.src='https://ui-avatars.com/api/?name=${u.username}&background=2AABEE&color=fff'">
+              <span class="name">${u.username}</span>
+              <span class="dot ${online ? 'online' : ''}"></span>
+            </div>`;
+          }).join('');
+    }
+
+    async function openConversation(u1, u2) {
+      currentConv = { participants: [u1, u2] };
+      renderConvList();
+      const res = await fetch(`/api/admin/conversation/${encodeURIComponent(u1)}/${encodeURIComponent(u2)}`, { headers: { 'x-admin-key': ADMIN_KEY } });
+      const messages = await res.json();
+      renderChat(u1, u2, messages);
+    }
+
+    function renderChat(u1, u2, messages) {
+      const view = document.getElementById('chatView');
+      const online1 = onlineList.includes(u1), online2 = onlineList.includes(u2);
+      const msgsHtml = messages.length === 0
+        ? `<div class="empty">No messages in this conversation</div>`
+        : messages.map(m => {
+            const cls = m.from === u1 ? 'from-u1' : 'from-u2';
+            let media = '';
+            if (m.fileUrl && m.fileType === 'image') media = `<img src="${m.fileUrl}" loading="lazy">`;
+            else if (m.fileUrl && m.fileType === 'video') media = `<video controls src="${m.fileUrl}"></video>`;
+            else if (m.fileUrl) media = `<div class="media-label">📎 Attachment</div>`;
+            return `<div class="msg ${cls}">
+              <div class="sender">${m.from}</div>
+              ${m.text ? escapeHtml(m.text) : ''}
+              ${media}
+              <div class="time">${new Date(m.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${m.status}</div>
+            </div>`;
+          }).join('');
+
+      view.innerHTML = `
+        <div class="chat-header">
+          <h2>${u1} ↔ ${u2}</h2>
+          <div class="status">
+            <span class="${online1 ? 'online' : ''}">● ${u1} ${online1 ? 'online' : 'offline'}</span>
+            <span class="${online2 ? 'online' : ''}">● ${u2} ${online2 ? 'online' : 'offline'}</span>
+            <span>${messages.length} messages</span>
+          </div>
+        </div>
+        <div class="messages">${msgsHtml}</div>
+      `;
+      const msgsEl = view.querySelector('.messages');
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabConvs').classList.toggle('active', tab === 'convs');
+      document.getElementById('tabUsers').classList.toggle('active', tab === 'users');
+      document.getElementById('convList').style.display = tab === 'convs' ? 'block' : 'none';
+      document.getElementById('usersList').style.display = tab === 'users' ? 'block' : 'none';
+      document.getElementById('searchInput').placeholder = tab === 'convs' ? 'Search user or message...' : 'Search user...';
+    }
+
+    function filterList() {
+      if (currentTab === 'convs') renderConvList();
+      else renderUsersList();
+    }
+
+    function escapeHtml(s) {
+      if (!s) return '';
+      return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    setInterval(() => { if (ADMIN_KEY) loadAll(); }, 10000);
   </script>
 </body>
 </html>
