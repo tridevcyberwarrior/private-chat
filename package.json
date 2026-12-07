@@ -13,6 +13,6 @@
     "bcryptjs": "^2.4.3",
     "cloudinary": "^1.41.0",
     "multer-storage-cloudinary": "^4.0.0",
-    "@sentry/node": "^7.100.0"
+    "web-push": "^3.6.7"
   }
 }
