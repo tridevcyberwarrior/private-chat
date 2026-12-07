@@ -27,6 +27,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
+    /* --- TOAST NOTIFICATION --- */
     #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
     .toast {
       background: rgba(23, 33, 43, 0.95); backdrop-filter: blur(10px); border-left: 4px solid var(--accent);
@@ -42,6 +43,7 @@
     .toast-title { font-weight: 600; font-size: 14px; color: #fff; margin-bottom: 2px; }
     .toast-msg { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    /* --- SIDEBAR --- */
     .sidebar {
       width: var(--sidebar-width); background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column; position: relative; z-index: 10; flex-shrink: 0;
@@ -56,7 +58,11 @@
     .header-actions { display: flex; gap: 10px; }
     .icon-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
     .icon-btn:hover { color: var(--accent); }
+    
+    .notif-bell { animation: ring 2s infinite; }
+    @keyframes ring { 0% { transform: rotate(0); } 10% { transform: rotate(15deg); } 20% { transform: rotate(-10deg); } 30% { transform: rotate(5deg); } 40% { transform: rotate(-5deg); } 50% { transform: rotate(0); } 100% { transform: rotate(0); } }
 
+    /* --- SEARCH --- */
     .search-box { padding: 10px 15px; position: relative; }
     .search-box input { width: 100%; padding: 12px 15px; background: var(--bg-panel); border: none; border-radius: 10px; color: white; outline: none; transition: 0.3s; font-family: 'Inter'; font-size: 14px; }
     .search-box input::placeholder { color: var(--text-secondary); }
@@ -67,6 +73,7 @@
     .search-result-item:last-child { border-bottom: none; }
     .search-result-item:hover { background: #2b394a; }
 
+    /* --- STATUS BAR --- */
     .status-bar { display: flex; gap: 12px; padding: 10px 15px 20px; border-bottom: 1px solid var(--border-subtle); overflow-x: auto; flex-shrink: 0; }
     .status-bar::-webkit-scrollbar { display: none; }
     .status-circle { width: 55px; height: 55px; border-radius: 50%; padding: 2px; background: linear-gradient(45deg, var(--accent), #ec4899); cursor: pointer; position: relative; flex-shrink: 0; }
@@ -74,6 +81,7 @@
     .status-add { display: flex; justify-content: center; align-items: center; background: var(--bg-panel); width: 100%; height: 100%; border-radius: 50%; font-size: 22px; color: var(--accent); border: 2px solid var(--bg-sidebar); }
     .status-circle p { position: absolute; bottom: -18px; width: 100%; text-align: center; font-size: 11px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    /* --- CHAT LIST --- */
     .chat-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .chat-item { padding: 12px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; position: relative; }
     .chat-item:hover, .chat-item.active { background: var(--bg-hover); }
@@ -87,6 +95,7 @@
     .unread-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; position: absolute; right: 15px; bottom: 20px; display: none; }
     .chat-item.has-unread .unread-badge { display: block; }
 
+    /* --- MAIN CHAT --- */
     .main-chat { flex: 1; display: flex; flex-direction: column; background: var(--bg-base); position: relative; min-width: 0; }
     .chat-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; background-image: url('https://web.telegram.org/a/chat-bg-pattern-light.ee148af169a6d4f47a83.png'); background-size: 400px; opacity: 0.3; pointer-events: none; }
     .chat-header { padding: 15px 20px; background: var(--bg-sidebar); display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--border-subtle); z-index: 1; position: relative; min-height: var(--header-height); }
@@ -113,6 +122,7 @@
     .tick-delivered { color: var(--text-secondary); }
     .tick-seen { color: var(--accent); }
 
+    /* --- INPUT AREA --- */
     .input-area { padding: 15px 20px; background: var(--bg-sidebar); display: flex; gap: 15px; align-items: center; z-index: 1; position: relative; border-top: 1px solid var(--border-subtle); min-height: var(--input-height); }
     input[type="text"] { flex: 1; padding: 14px 20px; background: var(--bg-panel); border: none; border-radius: 20px; color: white; outline: none; font-size: 15px; font-family: 'Inter'; min-width: 0; }
     .attach-btn { color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: 0.2s; flex-shrink: 0; }
@@ -123,6 +133,7 @@
 
     .back-btn { display: none; cursor: pointer; font-size: 24px; color: var(--text-secondary); flex-shrink: 0; }
 
+    /* --- CALL MODAL --- */
     #callModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); z-index: 10000; display: none; flex-direction: column; justify-content: center; align-items: center; color: white; }
     #callModal.active { display: flex; }
     .call-avatar { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 20px; border: 4px solid var(--accent); box-shadow: 0 0 30px rgba(42, 171, 238, 0.4); animation: pulse 2s infinite; }
@@ -136,6 +147,7 @@
     .btn-reject { background: #ef4444; }
     .btn-reject:hover { background: #dc2626; transform: scale(1.1); }
 
+    /* --- MODALS (Status & Guide) --- */
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); padding: 20px; }
     .modal-overlay.active { display: flex; }
     .modal-content { background: var(--bg-sidebar); padding: 30px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); position: relative; animation: popIn 0.3s ease-out; max-height: 90dvh; overflow-y: auto; }
@@ -146,6 +158,7 @@
     .guide-step strong { color: #fff; }
     .guide-step span { color: var(--accent); font-weight: bold; }
 
+    /* --- RESPONSIVE --- */
     @media (max-width: 767px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; position: absolute; height: 100%; z-index: 20; border-right: none; }
@@ -191,7 +204,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="notifBtn" onclick="requestNotifPermission()" title="Enable Notifications" style="display:none;">🔔</button>
+        <button class="icon-btn notif-bell" id="notifBtn" onclick="requestNotifPermission()" title="Enable Notifications" style="display:none;">🔔</button>
         <button class="icon-btn" onclick="openGuide()" title="How to use">❓</button>
         <button class="icon-btn" onclick="logout()" title="Logout" style="color:#ef4444;">⏻</button>
       </div>
@@ -203,7 +216,6 @@
         <p>My Status</p>
       </div>
     </div>
-    <!-- statusInput BAR KE BAHAR — taaki innerHTML overwrite se na mare -->
     <input type="file" id="statusInput" style="display:none;" accept="image/*,video/*" onchange="uploadStatus(event)">
 
     <div class="search-box">
@@ -270,6 +282,53 @@
     let searchTimeout, isMobileDevice = false;
     let chatProfiles = {};
 
+    // --- TERI PUBLIC KEY YAHAN HAI ---
+    const VAPID_PUBLIC_KEY = 'BMhzGeGn3qc6nzh2-hj-KYGMEmT_mYnD2EMUg38gEz85V7MaDJcvBNVdCKNfa6_WpvbvIfC97tSfH5WJf3uiiU0';
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function registerPushNotifications() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        console.log('Push messaging not supported');
+        return;
+      }
+
+      try {
+        const register = await navigator.serviceWorker.register('/sw.js');
+        const permission = await Notification.requestPermission();
+        
+        if (permission !== 'granted') {
+          document.getElementById('notifBtn').style.display = 'flex';
+          return;
+        }
+        
+        document.getElementById('notifBtn').style.display = 'none';
+
+        const subscription = await register.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+
+        await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: myUsername, subscription: subscription })
+        });
+        console.log('✅ Push notifications registered');
+      } catch (err) {
+        console.error('Push registration failed:', err);
+      }
+    }
+
     function detectDevice() {
       const width = window.innerWidth; isMobileDevice = width < 768;
       document.body.classList.remove('is-phone', 'is-tablet', 'is-desktop');
@@ -289,16 +348,22 @@
       document.getElementById('welcomeName').innerText = myUsername;
       document.getElementById('myProfilePic').src = myPic && myPic !== 'null' && myPic !== 'undefined' ? `${myPic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${myUsername}&background=2AABEE&color=fff`;
 
+      // Push notification setup trigger
+      setTimeout(registerPushNotifications, 1500);
+
       socket = io({ auth: { username: myUsername } });
 
       socket.on('private message', (msg) => {
         if (msg.from !== myUsername && (currentChatUser !== msg.from || document.hidden)) {
           showNotification(msg.from, msg.text || (msg.fileType === 'image' ? '📷 Photo' : '🎥 Video'), chatProfiles[msg.from]);
         }
+        
         if (currentChatUser === msg.from || msg.from === myUsername) {
           displayMessage(msg);
           if (currentChatUser === msg.from && !document.hidden) socket.emit('mark seen', { from: msg.from });
-        } else { loadRecentChats(); }
+        } else { 
+          loadRecentChats(); 
+        }
       });
 
       socket.on('messages seen', () => { document.querySelectorAll(`.my-msg .ticks`).forEach(t => { t.className = 'ticks tick-seen'; t.innerHTML = '✓✓'; }); });
@@ -342,15 +407,36 @@
       loadStatuses();
     }
 
-    function requestNotifPermission() { if (!("Notification" in window)) return; Notification.requestPermission().then(p => { if (p === "granted") { document.getElementById('notifBtn').style.display = 'none'; showInAppToast("System", "Notifications enabled!", null); } }); }
-    function checkNotificationState() { if (!("Notification" in window)) return; if (Notification.permission === 'default') document.getElementById('notifBtn').style.display = 'flex'; else document.getElementById('notifBtn').style.display = 'none'; }
-    function showNotification(fromUser, text, picUrl) {
-      if ("Notification" in window && Notification.permission === "granted") {
-        const notif = new Notification(`New Message from ${fromUser}`, { body: text || '📷 Media Message', icon: picUrl || `https://ui-avatars.com/api/?name=${fromUser}&background=2AABEE&color=fff`, tag: fromUser });
-        notif.onclick = () => { window.focus(); openChat(fromUser); };
+    function checkNotificationState() { 
+      if (!("Notification" in window)) return; 
+      if (Notification.permission === 'default') {
+        document.getElementById('notifBtn').style.display = 'flex'; 
+      } else {
+        document.getElementById('notifBtn').style.display = 'none'; 
       }
-      showInAppToast(fromUser, text || '📷 Media', picUrl, () => openChat(fromUser));
     }
+
+    function requestNotifPermission() { 
+      if (!("Notification" in window)) return alert("Browser does not support notifications");
+      registerPushNotifications();
+    }
+
+    function showNotification(fromUser, text, picUrl) {
+      if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+        const notif = new Notification(`New Message from ${fromUser}`, { 
+          body: text || '📷 Media Message', 
+          icon: picUrl || `https://ui-avatars.com/api/?name=${fromUser}&background=2AABEE&color=fff`, 
+          tag: fromUser 
+        });
+        notif.onclick = () => { 
+          window.focus(); 
+          if (currentChatUser !== fromUser) openChat(fromUser); 
+        };
+      } else {
+        showInAppToast(fromUser, text || '📷 Media', picUrl, () => openChat(fromUser));
+      }
+    }
+
     function showInAppToast(title, message, picUrl, onClick) {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div'); toast.className = 'toast';
@@ -367,7 +453,6 @@
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
         { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
       ]
@@ -396,9 +481,7 @@
         let ra = document.getElementById('remoteAudio');
         if (!ra) {
           ra = document.createElement('audio');
-          ra.id = 'remoteAudio';
-          ra.autoplay = true;
-          ra.playsInline = true;
+          ra.id = 'remoteAudio'; ra.autoplay = true; ra.playsInline = true;
           document.body.appendChild(ra);
         }
         ra.srcObject = event.streams[0];
@@ -406,61 +489,39 @@
       };
 
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-          console.log("Connection dropped");
-          endCall();
-        }
+        if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') endCall();
       };
     }
 
     async function startCall() {
       if (!currentChatUser) return;
-      currentCallUser = currentChatUser;
-      isCallInitiator = true;
-
+      currentCallUser = currentChatUser; isCallInitiator = true;
       try {
-        await setupMedia();
-        createPeerConnection(currentCallUser);
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
+        await setupMedia(); createPeerConnection(currentCallUser);
+        const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
         socket.emit('call-user', { to: currentCallUser, offer: offer, fromName: myUsername });
         showCallUI('Calling...', 'outgoing');
-      } catch (err) {
-        console.error(err);
-        endCall();
-      }
+      } catch (err) { endCall(); }
     }
 
     async function acceptCall() {
       ringtone.pause();
       try {
-        await setupMedia();
-        createPeerConnection(currentCallUser);
+        await setupMedia(); createPeerConnection(currentCallUser);
         await pc.setRemoteDescription(new RTCSessionDescription(window.incomingOffer));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
+        const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
         socket.emit('answer-call', { to: currentCallUser, answer: answer });
         updateCallStatus('Connected');
-      } catch (err) {
-        console.error(err);
-        endCall();
-      }
+      } catch (err) { endCall(); }
     }
 
     function endCall() {
-      ringtone.pause();
-      ringtone.currentTime = 0;
-
+      ringtone.pause(); ringtone.currentTime = 0;
       if (pc) { pc.close(); pc = null; }
       if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
-
-      const ra = document.getElementById('remoteAudio');
-      if (ra) ra.remove();
-
+      const ra = document.getElementById('remoteAudio'); if (ra) ra.remove();
       document.getElementById('callModal').classList.remove('active');
-
-      if (currentCallUser) { socket.emit('end-call', { to: currentCallUser }); }
-
+      if (currentCallUser) socket.emit('end-call', { to: currentCallUser });
       currentCallUser = null; isCallInitiator = false;
     }
 
@@ -469,9 +530,7 @@
       const dName = type === 'incoming' ? callerName : currentChatUser;
       document.getElementById('callName').innerText = dName;
       document.getElementById('callStatus').innerText = statusText;
-
       document.getElementById('callAvatar').src = chatProfiles[dName] ? `${chatProfiles[dName]}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${dName}&background=2AABEE&color=fff`;
-
       const actions = document.getElementById('callActions');
       actions.innerHTML = type === 'incoming'
         ? `<button class="call-btn btn-reject" onclick="endCall()">✖</button><button class="call-btn btn-accept" onclick="acceptCall()">📞</button>`
@@ -485,68 +544,39 @@
       }
     }
 
-    // --- STATUS UPLOAD ---
     async function uploadStatus(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
+      const file = event.target.files[0]; if (!file) return;
       const isVideo = file.type.startsWith('video');
       const MAX_SIZE = isVideo ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
-
-      if (file.size > MAX_SIZE) {
-        event.target.value = '';
-        return alert(`File too large! Max ${isVideo ? '50MB' : '15MB'} allowed.`);
-      }
-
+      if (file.size > MAX_SIZE) { event.target.value = ''; return alert(`Max ${isVideo ? '50MB' : '15MB'} allowed.`); }
       if (isVideo) {
         const duration = await getVideoDuration(file);
-        if (duration > 60) {
-          event.target.value = '';
-          return alert(`Video is ${Math.round(duration)}s. Status videos must be 60 seconds or less.`);
-        }
+        if (duration > 60) { event.target.value = ''; return alert(`Video max 60s.`); }
       }
-
-      const formData = new FormData();
-      formData.append('statusFile', file);
-      formData.append('username', myUsername);
-
+      const formData = new FormData(); formData.append('statusFile', file); formData.append('username', myUsername);
       try {
         const res = await fetch('/api/status', { method: 'POST', body: formData });
         const data = await res.json();
-        if (data.success) loadStatuses();
-        else alert("Failed: " + (data.error || "Unknown"));
-      } catch (err) {
-        alert("Network error!");
-      } finally {
-        event.target.value = '';
-      }
+        if (data.success) loadStatuses(); else alert("Failed: " + (data.error || "Unknown"));
+      } catch (err) { alert("Network error!"); } finally { event.target.value = ''; }
     }
 
     function getVideoDuration(file) {
       return new Promise((resolve) => {
-        const video = document.createElement('video');
-        video.preload = 'metadata';
-        video.onloadedmetadata = () => {
-          URL.revokeObjectURL(video.src);
-          resolve(video.duration);
-        };
-        video.onerror = () => resolve(0);
-        video.src = URL.createObjectURL(file);
+        const video = document.createElement('video'); video.preload = 'metadata';
+        video.onloadedmetadata = () => { URL.revokeObjectURL(video.src); resolve(video.duration); };
+        video.onerror = () => resolve(0); video.src = URL.createObjectURL(file);
       });
     }
 
-    // --- LOAD STATUSES (fixed: statusInput bar ke bahar) ---
     async function loadStatuses() {
       try {
         const res = await fetch('/api/status'); if (!res.ok) throw new Error("Server error");
         const groupedStatuses = await res.json();
         const bar = document.getElementById('statusBar');
-
         Array.from(bar.children).forEach((el, index) => { if (index > 0) el.remove(); });
-
         const myStatusGroup = groupedStatuses.find(g => g.username === myUsername);
         const myStatusBtn = document.getElementById('myStatusBtn');
-
         if (myStatusGroup) {
           const dpSrc = myStatusGroup.profilePic ? `${myStatusGroup.profilePic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${myUsername}&background=2AABEE&color=fff`;
           myStatusBtn.innerHTML = `<img src="${dpSrc}" alt="My Status"><p>My Status</p>`;
@@ -557,12 +587,9 @@
           myStatusBtn.onclick = () => document.getElementById('statusInput').click();
           myStatusBtn.style.background = 'var(--bg-panel)';
         }
-
         groupedStatuses.forEach(group => {
           if (group.username === myUsername) return;
-          const div = document.createElement('div');
-          div.className = 'status-circle';
-          div.dataset.user = group.username;
+          const div = document.createElement('div'); div.className = 'status-circle'; div.dataset.user = group.username;
           const dpSrc = group.profilePic ? `${group.profilePic}?t=${Date.now()}` : `https://ui-avatars.com/api/?name=${group.username}&background=2AABEE&color=fff`;
           div.onclick = () => showStatus(group);
           div.innerHTML = `<img src="${dpSrc}" alt="${group.username}"><p>${group.username}</p>`;
@@ -571,58 +598,32 @@
       } catch (err) { console.error(err); }
     }
 
-    // --- STATUS VIEWER (HOLD TO PAUSE FIXED) ---
     let currentStatusIndex = 0, currentStatusGroup = null, statusTimer = null;
     let statusPaused = false, statusElapsed = 0, statusStartTime = 0;
     const STATUS_IMAGE_MS = 5000;
 
-    function showStatus(group) {
-      currentStatusGroup = group;
-      currentStatusIndex = 0;
-      renderCurrentStatus();
-    }
+    function showStatus(group) { currentStatusGroup = group; currentStatusIndex = 0; renderCurrentStatus(); }
 
     function renderCurrentStatus() {
       const modal = document.getElementById('statusModal');
       const content = document.getElementById('statusContent');
-      if (!currentStatusGroup || currentStatusIndex >= currentStatusGroup.items.length) {
-        closeStatus();
-        return;
-      }
-
+      if (!currentStatusGroup || currentStatusIndex >= currentStatusGroup.items.length) { closeStatus(); return; }
       const status = currentStatusGroup.items[currentStatusIndex];
       content.innerHTML = '';
-
-      statusPaused = false;
-      statusElapsed = 0;
-      statusStartTime = Date.now();
-
+      statusPaused = false; statusElapsed = 0; statusStartTime = Date.now();
       let mediaHtml = status.type === 'image'
         ? `<img src="${status.contentUrl}?t=${Date.now()}" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-drag:none;pointer-events:auto;touch-action:none;">`
         : `<video src="${status.contentUrl}?t=${Date.now()}" autoplay playsinline style="width:100%;max-height:80dvh;border-radius:8px;object-fit:contain;user-select:none;pointer-events:auto;touch-action:none;"></video>`;
-
       const isMine = status.username === myUsername;
-
       let viewersHtml = `<div class="status-viewers" id="viewers-${status._id}" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px;">`;
       if (isMine) {
         viewersHtml += `<p style="font-size:12px;color:#7f91a4;margin-bottom:5px;width:100%;text-align:left;">Viewed by: ${status.viewers ? status.viewers.length : 0}</p>`;
         if (status.viewers) status.viewers.forEach(v => viewersHtml += `<span class="viewer-badge" style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:12px;font-size:12px;color:#fff;">${v}</span>`);
-      } else {
-        socket.emit('status seen', { statusId: status._id, owner: status.username });
-      }
+      } else { socket.emit('status seen', { statusId: status._id, owner: status.username }); }
       viewersHtml += `</div>`;
-
-      const progressBars = currentStatusGroup.items.map((_, i) =>
-        `<div style="width:20px;height:3px;background:${i === currentStatusIndex ? '#fff' : 'rgba(255,255,255,0.3)'};border-radius:2px;"></div>`
-      ).join('');
-
-      const ownerActions = isMine
-        ? `<div style="display:flex;gap:8px;margin-top:12px;justify-content:center;">
-             <button onclick="deleteCurrentStatus(event)" style="background:rgba(239,68,68,0.9);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">🗑 Delete</button>
-             <button onclick="addNewStatus(event)" style="background:rgba(42,171,238,0.9);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">+ Add New</button>
-           </div>`
-        : '';
-
+      const progressBars = currentStatusGroup.items.map((_, i) => `<div style="width:20px;height:3px;background:${i === currentStatusIndex ? '#fff' : 'rgba(255,255,255,0.3)'};border-radius:2px;"></div>`).join('');
+      const ownerActions = isMine ? `<div style="display:flex;gap:8px;margin-top:12px;justify-content:center;"><button onclick="deleteCurrentStatus(event)" style="background:rgba(239,68,68,0.9);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">🗑 Delete</button><button onclick="addNewStatus(event)" style="background:rgba(42,171,238,0.9);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">+ Add New</button></div>` : '';
+      
       content.innerHTML = `
         <div class="status-header" style="position:relative;margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:10px;">
@@ -641,131 +642,42 @@
         ${ownerActions}
         ${viewersHtml}
       `;
-
       modal.classList.add('active');
-
       const mediaEl = content.querySelector('img, video');
-
       if (mediaEl) {
-        const pauseStatus = (e) => {
-          if (e) e.preventDefault();
-          if (statusPaused) return;
-          statusPaused = true;
-          clearTimeout(statusTimer);
-          if (mediaEl.tagName === 'VIDEO') mediaEl.pause();
-          if (mediaEl.tagName === 'IMG') statusElapsed = Date.now() - statusStartTime;
-        };
-
-        const resumeStatus = () => {
-          if (!statusPaused) return;
-          statusPaused = false;
-          if (mediaEl.tagName === 'VIDEO') {
-            mediaEl.play().catch(() => {});
-          } else if (mediaEl.tagName === 'IMG') {
-            const remaining = Math.max(0, STATUS_IMAGE_MS - statusElapsed);
-            statusStartTime = Date.now() - statusElapsed;
-            clearTimeout(statusTimer);
-            statusTimer = setTimeout(() => nextStatus(), remaining);
-          }
-        };
-
-        mediaEl.addEventListener('pointerdown', pauseStatus);
-        mediaEl.addEventListener('pointerup', resumeStatus);
-        mediaEl.addEventListener('pointercancel', resumeStatus);
-        // pointerleave NAHI — warna finger hilne pe resume ho jata hai
+        const pauseStatus = (e) => { if (e) e.preventDefault(); if (statusPaused) return; statusPaused = true; clearTimeout(statusTimer); if (mediaEl.tagName === 'VIDEO') mediaEl.pause(); if (mediaEl.tagName === 'IMG') statusElapsed = Date.now() - statusStartTime; };
+        const resumeStatus = () => { if (!statusPaused) return; statusPaused = false; if (mediaEl.tagName === 'VIDEO') { mediaEl.play().catch(() => {}); } else if (mediaEl.tagName === 'IMG') { const remaining = Math.max(0, STATUS_IMAGE_MS - statusElapsed); statusStartTime = Date.now() - statusElapsed; clearTimeout(statusTimer); statusTimer = setTimeout(() => nextStatus(), remaining); } };
+        mediaEl.addEventListener('pointerdown', pauseStatus); mediaEl.addEventListener('pointerup', resumeStatus); mediaEl.addEventListener('pointercancel', resumeStatus);
       }
-
       clearTimeout(statusTimer);
-      if (status.type === 'image') {
-        statusStartTime = Date.now();
-        statusTimer = setTimeout(() => nextStatus(), STATUS_IMAGE_MS);
-      } else {
-        const vid = content.querySelector('video');
-        if (vid) {
-          vid.onended = () => nextStatus();
-          statusTimer = setTimeout(() => {
-            if (modal.classList.contains('active') && !statusPaused) nextStatus();
-          }, 62000);
-        }
-      }
+      if (status.type === 'image') { statusStartTime = Date.now(); statusTimer = setTimeout(() => nextStatus(), STATUS_IMAGE_MS); }
+      else { const vid = content.querySelector('video'); if (vid) { vid.onended = () => nextStatus(); statusTimer = setTimeout(() => { if (modal.classList.contains('active') && !statusPaused) nextStatus(); }, 62000); } }
     }
 
-    // --- DELETE STATUS ---
     async function deleteCurrentStatus(e) {
       if (e) { e.stopPropagation(); e.preventDefault(); }
       if (!currentStatusGroup) return;
       const status = currentStatusGroup.items[currentStatusIndex];
       if (!status || status.username !== myUsername) return;
-
       if (!confirm("Delete this status?")) return;
-
       clearTimeout(statusTimer);
       try {
         const res = await fetch(`/api/status/${status._id}`, { method: 'DELETE' });
         const data = await res.json();
-        if (data.success) {
-          currentStatusGroup.items.splice(currentStatusIndex, 1);
-          if (currentStatusGroup.items.length === 0) {
-            closeStatus();
-          } else {
-            if (currentStatusIndex >= currentStatusGroup.items.length) currentStatusIndex = 0;
-            renderCurrentStatus();
-          }
-          await loadStatuses();
-        } else {
-          alert("Failed to delete: " + (data.error || "Unknown"));
-        }
-      } catch (err) {
-        alert("Network error while deleting!");
-      }
+        if (data.success) { currentStatusGroup.items.splice(currentStatusIndex, 1); if (currentStatusGroup.items.length === 0) { closeStatus(); } else { if (currentStatusIndex >= currentStatusGroup.items.length) currentStatusIndex = 0; renderCurrentStatus(); } await loadStatuses(); } else { alert("Failed to delete: " + (data.error || "Unknown")); }
+      } catch (err) { alert("Network error while deleting!"); }
     }
 
-    // --- ADD NEW STATUS (fixed: setTimeout se user gesture preserve) ---
-    function addNewStatus(e) {
-      if (e) { e.stopPropagation(); e.preventDefault(); }
-      closeStatus();
-      setTimeout(() => {
-        const input = document.getElementById('statusInput');
-        if (input) input.click();
-      }, 50);
-    }
+    function addNewStatus(e) { if (e) { e.stopPropagation(); e.preventDefault(); } closeStatus(); setTimeout(() => { const input = document.getElementById('statusInput'); if (input) input.click(); }, 50); }
+    function nextStatus(e) { if (e) e.stopPropagation(); clearTimeout(statusTimer); statusPaused = false; currentStatusIndex++; renderCurrentStatus(); }
+    function prevStatus(e) { if (e) e.stopPropagation(); clearTimeout(statusTimer); statusPaused = false; if (currentStatusIndex > 0) { currentStatusIndex--; renderCurrentStatus(); } }
+    function closeStatus() { clearTimeout(statusTimer); statusPaused = false; const modal = document.getElementById('statusModal'); const content = document.getElementById('statusContent'); const vid = content.querySelector('video'); if (vid) { vid.pause(); vid.src = ''; } modal.classList.remove('active'); content.innerHTML = ''; currentStatusGroup = null; currentStatusIndex = 0; }
 
-    function nextStatus(e) {
-      if (e) e.stopPropagation();
-      clearTimeout(statusTimer);
-      statusPaused = false;
-      currentStatusIndex++;
-      renderCurrentStatus();
-    }
-
-    function prevStatus(e) {
-      if (e) e.stopPropagation();
-      clearTimeout(statusTimer);
-      statusPaused = false;
-      if (currentStatusIndex > 0) {
-        currentStatusIndex--;
-        renderCurrentStatus();
-      }
-    }
-
-    function closeStatus() {
-      clearTimeout(statusTimer);
-      statusPaused = false;
-      const modal = document.getElementById('statusModal');
-      const content = document.getElementById('statusContent');
-      const vid = content.querySelector('video');
-      if (vid) { vid.pause(); vid.src = ''; }
-      modal.classList.remove('active');
-      content.innerHTML = '';
-      currentStatusGroup = null;
-      currentStatusIndex = 0;
-    }
-
-    // --- CHAT & UTILS ---
     function updateStatusUI() { const d = document.getElementById('userStatusDot'), l = document.getElementById('statusLabel'); if (onlineUsers.has(currentChatUser)) { d.classList.add('online'); l.classList.add('online'); l.innerText = 'online'; } else { d.classList.remove('online'); l.classList.remove('online'); l.innerText = 'offline'; } }
     function logout() { localStorage.clear(); window.location.href = '/'; }
     function openGuide() { document.getElementById('guideModal').classList.add('active'); }
     function closeGuide() { document.getElementById('guideModal').classList.remove('active'); }
+    
     function debounceSearch() {
       clearTimeout(searchTimeout); const q = document.getElementById('searchInput').value.trim(); const rb = document.getElementById('searchResults');
       if (q.length < 1) { rb.classList.remove('active'); return; }
